@@ -1,0 +1,114 @@
+"use client";
+// Home: il globo 3D
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import MapView from "@/components/MapView";
+import BottomNav from "@/components/BottomNav";
+import PlaceSheet from "@/components/PlaceSheet";
+import CategoryChips from "@/components/CategoryChips";
+import Icon from "@/components/Icon";
+import { placeName, useI18n } from "@/lib/i18n";
+import { useAtlas } from "@/lib/useAtlas";
+import { useSettings } from "@/lib/settings";
+import { catColor, catIcon } from "@/lib/categories";
+
+export default function Home() {
+  const { t, lang, setLang, fmtNum } = useI18n();
+  const settings = useSettings();
+  const [category, setCategory] = useState("all");
+  const [selected, setSelected] = useState(null);
+  const [q, setQ] = useState("");
+  const mapRef = useRef(null);
+  const { data, stats, points, countries, routes } = useAtlas({ category });
+
+  const place = data.places.find((p) => p.id === selected);
+  const matches = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return [];
+    return data.places
+      .filter((p) => [p.name_en, p.name_it, p.city, p.country, p.details?.iata].some((x) => x && String(x).toLowerCase().includes(s)))
+      .slice(0, 6);
+  }, [q, data.places]);
+
+  const choose = (p) => {
+    setQ("");
+    setSelected(p.id);
+    mapRef.current?.flyTo({ center: [p.lng, p.lat], zoom: 12 });
+  };
+
+  return (
+    <>
+      <main className="map-screen">
+        {data.ready && (
+          <MapView
+            ref={mapRef}
+            points={points}
+            countries={countries}
+            routes={routes}
+            autoRotate={settings.autoRotate}
+            initial={{ center: [12, 38], zoom: typeof window !== "undefined" && window.innerWidth < 500 ? 0.95 : 1.6 }}
+            padding={{ top: 230, bottom: 110, left: 0, right: 0 }}
+            onSelect={setSelected}
+            ariaLabel={t("home.title")}
+          />
+        )}
+        <div className="map-overlay-top">
+          <div className="home-overlay col gap-12">
+            <header className="row between">
+              <div className="col gap-4">
+                <span className="kicker">{t("home.kicker")}</span>
+                <h1>{t("home.title")}</h1>
+              </div>
+              <div className="row gap-8">
+                <div className="segmented" role="group" aria-label={t("settings.language")}>
+                  <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
+                  <button aria-pressed={lang === "it"} onClick={() => setLang("it")}>IT</button>
+                </div>
+                <Link href="/settings" className="icon-btn boxed" aria-label={t("home.profile")} style={{ borderRadius: 22, fontFamily: "var(--font-head)", fontWeight: 700, color: "var(--text)" }}>
+                  {(settings.name || "E").slice(0, 1).toUpperCase()}
+                </Link>
+              </div>
+            </header>
+            <div className="col gap-6" style={{ position: "relative" }}>
+              <label className="searchbox">
+                <Icon name="search" size={18} />
+                <span className="sr-only">{t("home.searchLabel")}</span>
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("home.search")} />
+              </label>
+              {q.trim() && (
+                <div className="results" style={{ position: "absolute", top: 52, left: 0, right: 0, zIndex: 6 }}>
+                  {matches.length === 0 && <div className="result muted small">{t("home.noResults")}</div>}
+                  {matches.map((p) => (
+                    <button key={p.id} className="result" onClick={() => choose(p)}>
+                      <span className="cat-icon" style={{ background: "#12233A", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
+                      <span className="col min0">
+                        <span className="ellipsis" style={{ fontWeight: 600 }}>{placeName(p, lang)}</span>
+                        <span className="muted tiny">{[p.city, p.country].filter(Boolean).join(", ")}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="tiles">
+              <Link href="/lists?tab=countries" className="tile" aria-label={t("lists.open", { n: stats.countries.length, what: t("home.countries") })}><span className="num" style={{ color: "var(--accent)" }}>{fmtNum(stats.countries.length)}</span><span>{t("home.countries")}</span></Link>
+              <Link href="/lists?tab=cities" className="tile" aria-label={t("lists.open", { n: stats.cities.size, what: t("home.cities") })}><span className="num">{fmtNum(stats.cities.size)}</span><span>{t("home.cities")}</span></Link>
+              <Link href="/lists?tab=places" className="tile" aria-label={t("lists.open", { n: stats.visited.length, what: t("home.places") })}><span className="num">{fmtNum(stats.visited.length)}</span><span>{t("home.places")}</span></Link>
+            </div>
+          </div>
+        </div>
+        <div className="map-overlay-bottom">
+          {place ? (
+            <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />
+          ) : (
+            <>
+              {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : <p className="hint" style={{ margin: 0 }}>{t("home.hint")}</p>}
+              <CategoryChips value={category} onChange={setCategory} />
+            </>
+          )}
+        </div>
+      </main>
+      <BottomNav />
+    </>
+  );
+}

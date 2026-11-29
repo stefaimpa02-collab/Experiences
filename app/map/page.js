@@ -1,0 +1,100 @@
+"use client";
+// Mappa piatta e dettagliata, con filtri per categoria, anno e voto
+import { Suspense, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import MapView from "@/components/MapView";
+import BottomNav from "@/components/BottomNav";
+import PlaceSheet from "@/components/PlaceSheet";
+import CategoryChips from "@/components/CategoryChips";
+import Icon from "@/components/Icon";
+import { useI18n } from "@/lib/i18n";
+import { useAtlas } from "@/lib/useAtlas";
+
+function MapScreen() {
+  const params = useSearchParams();
+  const { t } = useI18n();
+  const [category, setCategory] = useState("all");
+  const [year, setYear] = useState("");
+  const [minRating, setMinRating] = useState(0);
+  const [showFilters, setShowFilters] = useState(false);
+  const [selected, setSelected] = useState(params.get("place"));
+  const [view, setView] = useState(null);
+  const mapRef = useRef(null);
+  const { data, stats, points, countries, routes, years } = useAtlas({ category, year, minRating: Number(minRating) });
+
+  // punto di partenza: il luogo richiesto, altrimenti l'ultima visita
+  const initial = useMemo(() => {
+    if (!data.ready) return null;
+    const id = params.get("place") || data.visits[0]?.place_id;
+    const p = data.places.find((x) => x.id === id) || data.places[0];
+    return p ? { center: [p.lng, p.lat], zoom: 12 } : { center: [12, 42], zoom: 4 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.ready]);
+
+  const place = data.places.find((p) => p.id === selected);
+  const visibleCount = view ? points.filter((p) => view.bounds.contains([p.lng, p.lat])).length : points.length;
+
+  const locate = () => {
+    navigator.geolocation?.getCurrentPosition((pos) =>
+      mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13 })
+    );
+  };
+
+  return (
+    <>
+      <main className="map-screen">
+        {initial && (
+          <MapView ref={mapRef} points={points} countries={countries} routes={routes} initial={initial} onSelect={setSelected} onMove={setView} ariaLabel={t("nav.map")} />
+        )}
+        <div className="map-overlay-top">
+          <div className="row gap-10" style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}>
+            <Link href="/" className="icon-btn boxed" aria-label={t("map.back")} style={{ color: "var(--text)" }}><Icon name="globe" size={22} stroke={1.8} /></Link>
+            <div className="searchbox flex1" style={{ color: "var(--text)" }}>
+              <Icon name="pin" size={16} />
+              <span style={{ fontWeight: 500 }}>{t("nav.map")}</span>
+              <span className="muted tiny" style={{ marginLeft: "auto" }}>{visibleCount === 1 ? t("map.onePlace") : t("map.placesCount", { n: visibleCount })}</span>
+            </div>
+            <button className="icon-btn boxed" aria-label={t("map.minRating")} aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}>
+              <Icon name="filter" size={18} />
+            </button>
+          </div>
+          <div style={{ maxWidth: 560, width: "100%", margin: "0 auto" }} className="col gap-8">
+            <CategoryChips value={category} onChange={setCategory} />
+            {showFilters && (
+              <div className="row gap-8">
+                <label className="flex1">
+                  <span className="sr-only">{t("map.year")}</span>
+                  <select className="input" value={year} onChange={(e) => setYear(e.target.value)}>
+                    <option value="">{t("map.anyYear")}</option>
+                    {years.map((y) => <option key={y} value={y}>{t("map.year")}: {y}</option>)}
+                  </select>
+                </label>
+                <label className="flex1">
+                  <span className="sr-only">{t("map.minRating")}</span>
+                  <select className="input" value={minRating} onChange={(e) => setMinRating(e.target.value)}>
+                    <option value={0}>{t("map.anyRating")}</option>
+                    {[3, 4, 5].map((r) => <option key={r} value={r}>{"★".repeat(r)}+</option>)}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="map-controls">
+          <button aria-label={t("map.zoomIn")} onClick={() => mapRef.current?.zoomIn()}>+</button>
+          <button aria-label={t("map.zoomOut")} onClick={() => mapRef.current?.zoomOut()}>−</button>
+          <button aria-label={t("map.myLocation")} onClick={locate} style={{ color: "var(--accent)" }}><Icon name="locate" size={18} /></button>
+        </div>
+        <div className="map-overlay-bottom">
+          {place && <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
+        </div>
+      </main>
+      <BottomNav />
+    </>
+  );
+}
+
+export default function Page() {
+  return <Suspense><MapScreen /></Suspense>;
+}

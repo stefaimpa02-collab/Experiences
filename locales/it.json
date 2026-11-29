@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "globe": "Globo",
+    "map": "Mappa",
+    "add": "Aggiungi una visita",
+    "trips": "Viaggi",
+    "stats": "Statistiche"
+  },
+  "home": {
+    "kicker": "Il mio atlante",
+    "title": "Dove sono stato",
+    "search": "Cerca un luogo, una città, un aeroporto…",
+    "countries": "Paesi",
+    "cities": "Città",
+    "places": "Luoghi",
+    "hint": "Trascina per ruotare · pizzica per ingrandire"
+  },
+  "categories": {
+    "all": "Tutti",
+    "restaurant": "Ristoranti",
+    "airport": "Aeroporti",
+    "stadium": "Stadi",
+    "experience": "Esperienze",
+    "other": "Altro",
+    "pub": "Pub e bar",
+    "cafe": "Caffè",
+    "shop": "Negozi",
+    "hotel": "Hotel",
+    "museum": "Musei",
+    "nature": "Natura"
+  },
+  "place": {
+    "visits": "Visite",
+    "averageRating": "Voto medio",
+    "firstVisit": "Prima volta",
+    "yourVisits": "Le tue visite",
+    "onMap": "Sulla mappa",
+    "addVisit": "Aggiungi visita"
+  },
+  "visit": {
+    "new": "Nuova visita",
+    "place": "Luogo",
+    "pickOnMap": "Scegli sulla mappa",
+    "fromPhoto": "Da una foto (GPS)",
+    "category": "Categoria",
+    "date": "Data",
+    "rating": "Voto",
+    "photos": "Foto",
+    "save": "Salva visita"
+  },
+  "stats": {
+    "title": "Statistiche",
+    "allTime": "Sempre",
+    "topCountries": "Paesi con più luoghi"
+  },
+  "badges": {
+    "title": "Badge",
+    "justUnlocked": "Appena sbloccato",
+    "levels": "Livelli",
+    "collection": "Collezione",
+    "bronze": "Bronzo",
+    "silver": "Argento",
+    "gold": "Oro"
+  },
+  "goals": {
+    "title": "Obiettivi",
+    "upcomingTrips": "Prossimi viaggi",
+    "milestones": "Traguardi",
+    "wishlist": "Lista dei desideri",
+    "seeOnGlobe": "Vedi sul globo"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "language": "Lingua",
+    "distance": "Distanze",
+    "dateFormat": "Formato data",
+    "badgeNotifications": "Notifiche badge"
+  },
+  "auth": {
+    "title": "Crea il tuo account",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "birthDate": "Data di nascita",
+    "email": "Email",
+    "password": "Password",
+    "acceptTerms": "Accetto i Termini e l'Informativa privacy",
+    "create": "Crea account",
+    "haveAccount": "Hai già un account?",
+    "login": "Accedi"
+  },
+  "lists": {
+    "title": "Dove sono stato",
+    "sortedBy": "Ordinati per numero di luoghi",
+    "sort": "Ordina"
+  },
+  "catMgmt": {
+    "title": "Categorie",
+    "default": "Predefinite",
+    "yours": "Le tue categorie",
+    "new": "Nuova categoria",
+    "name": "Nome della categoria",
+    "save": "Salva categoria"
+  },
+  "share": {
+    "title": "Condividi traguardo",
+    "story": "Storia",
+    "post": "Post",
+    "badgeUnlocked": "Badge sbloccato",
+    "saveImage": "Salva immagine",
+    "copyLink": "Copia link"
+  }
+}

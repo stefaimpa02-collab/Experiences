@@ -1,0 +1,136 @@
+"use client";
+// Impostazioni: lingua, preferenze e backup dei dati
+import { useRef } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
+import { toast } from "@/components/Toast";
+import { useI18n } from "@/lib/i18n";
+import { profileFields, useSettings, updateSettings } from "@/lib/settings";
+import { clearAll, exportAll, importAll } from "@/lib/db";
+import { loadSample } from "@/lib/sample";
+import { syncBadges } from "@/lib/stats";
+import { loadCountries } from "@/lib/geo";
+import { saveProfile } from "@/lib/sync";
+import AccountCard from "@/components/AccountCard";
+
+function Switch({ checked, onChange, label }) {
+  return <button role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />;
+}
+
+export default function Settings() {
+  const { t, lang, setLang, fmtDate } = useI18n();
+  const s = useSettings();
+  const router = useRouter();
+  const fileRef = useRef(null);
+
+  // nome, cognome e data di nascita: sul dispositivo e nel profilo cloud (l'email cambia solo con un nuovo accesso)
+  const editProfile = (patch) => {
+    const next = { ...s, ...patch };
+    updateSettings({ ...patch, name: [next.firstName, next.lastName].filter(Boolean).join(" ") });
+    saveProfile(profileFields(next));
+  };
+
+  const doExport = async () => {
+    const json = await exportAll();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(json)], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `experiences-backup-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const doImport = async (file) => {
+    if (!file) return;
+    try {
+      await importAll(JSON.parse(await file.text()));
+      toast(t("settings.imported"));
+    } catch (e) {
+      toast(String(e.message || e));
+    }
+  };
+
+  return (
+    <main className="screen no-nav">
+      <header className="topbar">
+        <button className="icon-btn" aria-label={t("settings.back")} onClick={() => router.back()}><Icon name="back" /></button>
+        <h1>{t("settings.title")}</h1>
+      </header>
+
+      <section className="card col gap-10">
+        <div className="row gap-12">
+          <span className="medal" style={{ width: 52, height: 52, background: "#12363A", color: "var(--accent)", fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 20 }}>{(s.firstName || s.name || "E").slice(0, 1).toUpperCase()}</span>
+          <span className="col flex1 min0">
+            <span className="ellipsis" style={{ fontWeight: 600 }}>{[s.firstName, s.lastName].filter(Boolean).join(" ") || s.name}</span>
+            <span className="tiny muted ellipsis">{s.email}</span>
+          </span>
+        </div>
+        <div className="row gap-10">
+          <label className="field flex1 min0">
+            <span className="tiny muted">{t("auth.firstName")}</span>
+            <input className="input" style={{ height: 40 }} autoComplete="given-name" value={s.firstName} onChange={(e) => editProfile({ firstName: e.target.value })} />
+          </label>
+          <label className="field flex1 min0">
+            <span className="tiny muted">{t("auth.lastName")}</span>
+            <input className="input" style={{ height: 40 }} autoComplete="family-name" value={s.lastName} onChange={(e) => editProfile({ lastName: e.target.value })} />
+          </label>
+        </div>
+        <label className="field">
+          <span className="tiny muted">{t("auth.birthDate")}</span>
+          <input className="input" style={{ height: 40 }} type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} value={s.birthDate} onChange={(e) => e.target.value && editProfile({ birthDate: e.target.value })} />
+          <span className="tiny muted">{t("auth.birthNote")}</span>
+        </label>
+      </section>
+
+      <AccountCard />
+
+      <fieldset className="col gap-8">
+        <legend className="section-label">{t("settings.language")}</legend>
+        <div className="list-card">
+          {[["en", "English"], ["it", "Italiano"]].map(([code, label]) => (
+            <label key={code} className="list-row" style={{ minHeight: 56, cursor: "pointer" }}>
+              <input type="radio" name="lang" checked={lang === code} onChange={() => setLang(code)} style={{ width: 20, height: 20, accentColor: "#3DD6C4", margin: 0 }} />
+              <span className="flex1 col"><span style={{ fontWeight: 600 }}>{label}</span>{code === "en" && <span className="tiny muted">{t("settings.default")}</span>}</span>
+              <span className="tiny muted" style={{ fontWeight: 600 }}>{code.toUpperCase()}</span>
+            </label>
+          ))}
+        </div>
+        <span className="tiny muted" style={{ lineHeight: 1.4 }}>{t("settings.langNote")}</span>
+      </fieldset>
+
+      <section className="col gap-8">
+        <span className="section-label">{t("settings.prefs")}</span>
+        <div className="list-card">
+          <label className="list-row">
+            <span className="flex1">{t("settings.distance")}</span>
+            <select className="input" style={{ width: "auto", height: 36, border: 0, background: "transparent", color: "var(--text-2)" }} value={s.units} onChange={(e) => updateSettings({ units: e.target.value })}>
+              <option value="km">{t("settings.km")}</option>
+              <option value="mi">{t("settings.mi")}</option>
+            </select>
+          </label>
+          <Link href="/categories" className="list-row" style={{ color: "var(--text)" }}>
+            <Icon name="tag" size={18} /><span className="flex1">{t("catMgmt.title")}</span>
+            <span className="tiny muted">{t("settings.categoriesNote")}</span><Icon name="chevron" size={16} />
+          </Link>
+          <div className="list-row"><span className="flex1">{t("settings.dateFormat")}</span><span className="muted small">{fmtDate(new Date().toISOString().slice(0, 10))}</span></div>
+          <div className="list-row"><span className="flex1">{t("settings.badgeNotifications")}</span><Switch checked={s.badgeNotifications} label={t("settings.badgeNotifications")} onChange={(v) => updateSettings({ badgeNotifications: v })} /></div>
+          <div className="list-row" style={{ padding: "10px 14px" }}>
+            <span className="flex1 col gap-4"><span>{t("settings.autoRotate")}</span><span className="tiny muted">{t("settings.autoRotateNote")}</span></span>
+            <Switch checked={s.autoRotate} label={t("settings.autoRotate")} onChange={(v) => updateSettings({ autoRotate: v })} />
+          </div>
+        </div>
+      </section>
+
+      <section className="col gap-8">
+        <span className="section-label">{t("settings.data")}</span>
+        <span className="tiny muted" style={{ lineHeight: 1.4 }}>{t("settings.dataNote")}</span>
+        <div className="row gap-8">
+          <button className="btn btn-ghost flex1" onClick={doExport}>{t("settings.export")}</button>
+          <button className="btn btn-ghost flex1" onClick={() => fileRef.current?.click()}>{t("settings.import")}</button>
+          <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { doImport(e.target.files?.[0]); e.target.value = ""; }} />
+        </div>
+        <button className="btn btn-ghost" onClick={async () => { await loadSample(); await syncBadges(await loadCountries()); toast(t("settings.sampleDone")); }}>{t("settings.sample")}</button>
+        <button className="btn btn-danger" onClick={async () => { if (confirm(t("settings.confirmReset"))) await clearAll(); }}>{t("settings.reset")}</button>
+      </section>
+    </main>
+  );
+}

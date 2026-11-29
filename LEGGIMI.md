@@ -32,7 +32,7 @@ Come funziona: l'app scrive sempre prima sul dispositivo (va anche offline) e me
 ## Pubblicare online (GitHub + Vercel)
 
 1. **GitHub**: con GitHub Desktop → *File → Add Local Repository* → scegli questa cartella `04-app` → *Create a repository* → *Publish repository* (puoi lasciarlo privato). `node_modules`, `.next` e `.env.local` restano fuori (sono in `.gitignore`).
-2. **Vercel**: su vercel.com accedi con GitHub → *Add New → Project* → importa il repository. Framework: Next.js (rilevato da solo), nessuna impostazione da cambiare.
+2. **Vercel**: su vercel.com → *Add New → Project* → importa il repository. Se Vercel dice di collegare GitHub: *Account → Authentication → GitHub → Connect*; se chiede di installare l'integrazione GitHub: installa l'app Vercel su GitHub con accesso solo a *Experiences*. Controlla che *Application Preset* sia **Next.js** (a volte parte su "Other"), poi *Deploy*.
 3. **Supabase** (se lo usi): in Vercel → *Settings → Environment Variables* aggiungi `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (gli stessi di `.env.local`), poi *Redeploy*. In Supabase → *Authentication → URL Configuration* metti l'indirizzo Vercel (es. `https://experiences.vercel.app`) come *Site URL* e aggiungilo ai *Redirect URLs*, altrimenti il link di accesso via email riporta a localhost.
 4. **Dominio** (facoltativo): Vercel → *Settings → Domains* → aggiungi il dominio e segui le istruzioni DNS. Poi aggiorna anche la *Site URL* di Supabase.
 5. **Sul telefono**: apri l'indirizzo, poi *Condividi → Aggiungi alla schermata Home* (iPhone) o *⋮ → Installa app* (Android). L'icona "Es" è in `public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png`.

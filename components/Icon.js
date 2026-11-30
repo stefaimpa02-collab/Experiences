@@ -39,6 +39,18 @@ const PATHS = {
   download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
   link: <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />,
   more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
+  // percorsi (1.3)
+  route: <><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" strokeDasharray="2 2.5" /></>,
+  boot: <path d="M7 3h5v7l6 3a3 3 0 0 1 2 3v2H4V3zM4 18h16M8 7h4" />,
+  moto: <><circle cx="5.5" cy="16.5" r="3" /><circle cx="18.5" cy="16.5" r="3" /><path d="M5.5 16.5 9 10h5l2 6.5M14 10l-1.5-3H10M16 10h3l-.5 3" /></>,
+  car: <><path d="M3 16v-4l2-5h14l2 5v4z" /><circle cx="7.5" cy="16.5" r="1.8" /><circle cx="16.5" cy="16.5" r="1.8" /><path d="M3 12h18" /></>,
+  bike: <><circle cx="5.5" cy="16.5" r="3.5" /><circle cx="18.5" cy="16.5" r="3.5" /><path d="M5.5 16.5 9 9h6l3.5 7.5M9 9l3 7.5h-1M15 9l-1-3h-2" /></>,
+  record: <circle cx="12" cy="12" r="6" />,
+  pause: <path d="M9 5v14M15 5v14" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
+  upload: <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />,
+  mountain: <path d="M3 19l6-10 4 6 3-4 5 8z" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
 };
 
 export default function Icon({ name, size = 20, stroke = 2, fill = "none", ...rest }) {

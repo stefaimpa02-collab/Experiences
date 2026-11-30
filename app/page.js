@@ -2,6 +2,7 @@
 // Home: il globo 3D
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import MapView from "@/components/MapView";
 import BottomNav from "@/components/BottomNav";
 import PlaceSheet from "@/components/PlaceSheet";
@@ -19,7 +20,8 @@ export default function Home() {
   const [selected, setSelected] = useState(null);
   const [q, setQ] = useState("");
   const mapRef = useRef(null);
-  const { data, stats, points, countries, routes } = useAtlas({ category });
+  const router = useRouter();
+  const { data, stats, points, countries, routes, tracks } = useAtlas({ category });
 
   const place = data.places.find((p) => p.id === selected);
   const matches = useMemo(() => {
@@ -45,6 +47,8 @@ export default function Home() {
             points={points}
             countries={countries}
             routes={routes}
+            tracks={tracks}
+            onSelectTrack={(id) => router.push(`/route?id=${id}`)}
             autoRotate={settings.autoRotate}
             initial={{ center: [12, 38], zoom: typeof window !== "undefined" && window.innerWidth < 500 ? 0.95 : 1.6 }}
             padding={{ top: 230, bottom: 110, left: 0, right: 0 }}
@@ -102,7 +106,12 @@ export default function Home() {
             <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />
           ) : (
             <>
-              {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : <p className="hint" style={{ margin: 0 }}>{t("home.hint")}</p>}
+              {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
+                <div className="row between gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}>
+                  <p className="hint" style={{ margin: 0, textAlign: "left" }}>{t("home.hint")}</p>
+                  <Link href="/share-map" className="btn btn-ghost btn-small" style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", flex: "none" }}><Icon name="share" size={14} />{t("shareMap.open")}</Link>
+                </div>
+              )}
               <CategoryChips value={category} onChange={setCategory} />
             </>
           )}

@@ -10,6 +10,7 @@ import { countryLabel, useCountries } from "@/lib/geo";
 import { computeBadges, computeStats, LEVEL_COLORS } from "@/lib/stats";
 import { allCategories, catColor, catLabel } from "@/lib/categories";
 import { useSettings } from "@/lib/settings";
+import { ROUTE_TYPES, routeColor, routeIcon } from "@/lib/routes";
 
 export default function Stats() {
   const { t, lang, fmtNum } = useI18n();
@@ -71,6 +72,24 @@ export default function Stats() {
           <span className="row gap-8"><span style={{ color: "var(--c-airport)" }}><Icon name="airport" size={18} /></span>{t("stats.distance")}</span>
           <span className="num">{fmtNum(km)} {settings.units === "mi" ? "mi" : "km"}</span>
         </div>
+
+        {data.routes.length > 0 && (
+          <Link href="/routes" className="card col gap-10" style={{ color: "var(--text)" }}>
+            <span className="row between"><span className="row gap-8"><span style={{ color: "#FF8A65" }}><Icon name="route" size={18} /></span>{t("routes.title")}</span><Icon name="chevron" size={16} /></span>
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              {Object.keys(ROUTE_TYPES).map((k) => {
+                const v = data.routes.filter((r) => r.type === k && (!year || r.date?.startsWith(String(year)))).reduce((a, r) => a + (r.distance_km || 0), 0);
+                return (
+                  <span key={k} className="col" style={{ alignItems: "center" }}>
+                    <span style={{ color: routeColor(k) }}><Icon name={routeIcon(k)} size={18} /></span>
+                    <span className="num" style={{ fontSize: 16 }}>{fmtNum(settings.units === "mi" ? v * 0.621371 : v)} <span className="tiny muted">{settings.units === "mi" ? "mi" : "km"}</span></span>
+                    <span className="tiny muted">{t("routes.types." + k)}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </Link>
+        )}
 
         <section className="col gap-12">
           <div className="section-head"><h2>{t("badges.title")}</h2><Link href="/badges">{t("stats.seeAll")}</Link></div>

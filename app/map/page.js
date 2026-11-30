@@ -2,7 +2,7 @@
 // Mappa piatta e dettagliata, con filtri per categoria, anno e voto
 import { Suspense, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import MapView from "@/components/MapView";
 import BottomNav from "@/components/BottomNav";
 import PlaceSheet from "@/components/PlaceSheet";
@@ -21,14 +21,16 @@ function MapScreen() {
   const [selected, setSelected] = useState(params.get("place"));
   const [view, setView] = useState(null);
   const mapRef = useRef(null);
-  const { data, stats, points, countries, routes, years } = useAtlas({ category, year, minRating: Number(minRating) });
+  const router = useRouter();
+  const { data, stats, points, countries, routes, tracks, years } = useAtlas({ category, year, minRating: Number(minRating) });
 
   // punto di partenza: il luogo richiesto, altrimenti l'ultima visita
   const initial = useMemo(() => {
     if (!data.ready) return null;
     const id = params.get("place") || data.visits[0]?.place_id;
     const p = data.places.find((x) => x.id === id) || data.places[0];
-    return p ? { center: [p.lng, p.lat], zoom: 12 } : { center: [12, 42], zoom: 4 };
+    const r = data.routes[0]?.points?.[0];
+    return p ? { center: [p.lng, p.lat], zoom: 12 } : r ? { center: [r[0], r[1]], zoom: 10 } : { center: [12, 42], zoom: 4 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.ready]);
 
@@ -45,7 +47,9 @@ function MapScreen() {
     <>
       <main className="map-screen">
         {initial && (
-          <MapView ref={mapRef} points={points} countries={countries} routes={routes} initial={initial} onSelect={setSelected} onMove={setView} ariaLabel={t("nav.map")} />
+          <MapView ref={mapRef} points={points} countries={countries} routes={routes}
+            tracks={tracks}
+            onSelectTrack={(id) => router.push(`/route?id=${id}`)} initial={initial} onSelect={setSelected} onMove={setView} ariaLabel={t("nav.map")} />
         )}
         <div className="map-overlay-top">
           <div className="row gap-10" style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}>

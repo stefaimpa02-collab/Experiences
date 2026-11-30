@@ -11,8 +11,10 @@ import { clearAll, exportAll, importAll } from "@/lib/db";
 import { loadSample } from "@/lib/sample";
 import { syncBadges } from "@/lib/stats";
 import { loadCountries } from "@/lib/geo";
-import { saveProfile } from "@/lib/sync";
+import { clearOutbox, saveProfile, signOut, useSync } from "@/lib/sync";
+import { resetSettings } from "@/lib/settings";
 import AccountCard from "@/components/AccountCard";
+import { localDay } from "@/lib/dates";
 
 function Switch({ checked, onChange, label }) {
   return <button role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />;
@@ -22,7 +24,25 @@ export default function Settings() {
   const { t, lang, setLang, fmtDate } = useI18n();
   const s = useSettings();
   const router = useRouter();
+  const sync = useSync();
   const fileRef = useRef(null);
+
+  // Esci: con l'account nel cloud i dati restano lì e tornano al prossimo accesso;
+  // senza account (solo dispositivo) uscire cancella profilo e dati da qui, quindi si chiede conferma.
+  const leave = async () => {
+    if (sync.user) {
+      let ok = await signOut();
+      if (!ok && confirm(t("account.unsentConfirm"))) ok = await signOut({ force: true });
+      if (!ok) return;
+    } else {
+      if (!confirm(t("settings.signOutLocalConfirm"))) return;
+      await clearAll();
+      clearOutbox(); // anche la coda delle modifiche da inviare: era di questo profilo
+      try { localStorage.removeItem("exp.recording"); } catch {}
+      resetSettings();
+    }
+    router.replace("/welcome");
+  };
 
   // nome, cognome e data di nascita: sul dispositivo e nel profilo cloud (l'email cambia solo con un nuovo accesso)
   const editProfile = (patch) => {
@@ -34,7 +54,7 @@ export default function Settings() {
   const doExport = async () => {
     const json = await exportAll();
     const url = URL.createObjectURL(new Blob([JSON.stringify(json)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `experiences-backup-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = Object.assign(document.createElement("a"), { href: url, download: `experiences-backup-${localDay()}.json` });
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -76,7 +96,7 @@ export default function Settings() {
         </div>
         <label className="field">
           <span className="tiny muted">{t("auth.birthDate")}</span>
-          <input className="input" style={{ height: 40 }} type="date" min="1900-01-01" max={new Date().toISOString().slice(0, 10)} value={s.birthDate} onChange={(e) => e.target.value && editProfile({ birthDate: e.target.value })} />
+          <input className="input" style={{ height: 40 }} type="date" min="1900-01-01" max={localDay()} value={s.birthDate} onChange={(e) => e.target.value && editProfile({ birthDate: e.target.value })} />
           <span className="tiny muted">{t("auth.birthNote")}</span>
         </label>
       </section>
@@ -111,7 +131,7 @@ export default function Settings() {
             <Icon name="tag" size={18} /><span className="flex1">{t("catMgmt.title")}</span>
             <span className="tiny muted">{t("settings.categoriesNote")}</span><Icon name="chevron" size={16} />
           </Link>
-          <div className="list-row"><span className="flex1">{t("settings.dateFormat")}</span><span className="muted small">{fmtDate(new Date().toISOString().slice(0, 10))}</span></div>
+          <div className="list-row"><span className="flex1">{t("settings.dateFormat")}</span><span className="muted small">{fmtDate(localDay())}</span></div>
           <div className="list-row"><span className="flex1">{t("settings.badgeNotifications")}</span><Switch checked={s.badgeNotifications} label={t("settings.badgeNotifications")} onChange={(v) => updateSettings({ badgeNotifications: v })} /></div>
           <div className="list-row" style={{ padding: "10px 14px" }}>
             <span className="flex1 col gap-4"><span>{t("settings.autoRotate")}</span><span className="tiny muted">{t("settings.autoRotateNote")}</span></span>
@@ -131,6 +151,13 @@ export default function Settings() {
         <button className="btn btn-ghost" onClick={async () => { await loadSample(); await syncBadges(await loadCountries()); toast(t("settings.sampleDone")); }}>{t("settings.sample")}</button>
         <button className="btn btn-danger" onClick={async () => { if (confirm(t("settings.confirmReset"))) await clearAll(); }}>{t("settings.reset")}</button>
       </section>
+
+      <section className="col gap-8">
+        <button className="btn btn-ghost btn-lg" onClick={leave}><Icon name="back" size={18} />{t("settings.signOut")}</button>
+        <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{sync.user ? t("account.signOutNote") : t("settings.signOutLocalNote")}</span>
+      </section>
+
+      <p className="signature">Experiences 1.3 · <em>S.I.</em></p>
     </main>
   );
 }

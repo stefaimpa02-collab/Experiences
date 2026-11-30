@@ -7,6 +7,8 @@ import BottomNav from "@/components/BottomNav";
 import { placeName, useI18n } from "@/lib/i18n";
 import { deleteTrip, put, uid, useData } from "@/lib/db";
 import { catColor, catIcon } from "@/lib/categories";
+import { routeColor, routeIcon } from "@/lib/routes";
+import { localDay } from "@/lib/dates";
 
 function VisitRow({ v, place }) {
   const { lang, fmtDate } = useI18n();
@@ -24,23 +26,25 @@ function VisitRow({ v, place }) {
 }
 
 export default function Trips() {
-  const { t, fmtDate } = useI18n();
+  const { t, fmtDate, fmtNum } = useI18n();
   const data = useData();
+  const routeKm = data.routes.reduce((a, r) => a + (r.distance_km || 0), 0);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: "", start_date: "", end_date: "" });
   const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
 
   const trips = useMemo(() => {
     return [...data.trips]
       .map((tr) => {
         const vs = data.visits.filter((v) => v.trip_id === tr.id).sort((a, b) => a.visited_on.localeCompare(b.visited_on));
+        const rs = data.routes.filter((r) => r.trip_id === tr.id);
         const start = tr.start_date || vs[0]?.visited_on || "";
         const end = tr.end_date || vs[vs.length - 1]?.visited_on || start;
-        return { ...tr, visits: vs, start, end };
+        return { ...tr, visits: vs, routes: rs, start, end };
       })
       .sort((a, b) => b.start.localeCompare(a.start));
-  }, [data.trips, data.visits]);
+  }, [data.trips, data.visits, data.routes]);
 
   // cronologia delle visite senza viaggio, per mese
   const loose = useMemo(() => {
@@ -67,6 +71,15 @@ export default function Trips() {
           <button className="btn btn-ghost btn-small" onClick={() => setAdding(true)}><Icon name="plus" size={16} />{t("trips.new")}</button>
         </header>
 
+        <Link href="/routes" className="card row gap-12" style={{ color: "var(--text)" }}>
+          <span className="cat-icon" style={{ background: "#12233A", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
+          <span className="col flex1 min0">
+            <span style={{ fontWeight: 600 }}>{t("routes.title")}</span>
+            <span className="tiny muted">{data.routes.length ? t("routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </Link>
+
         {trips.length === 0 && <p className="empty">{t("trips.empty")}</p>}
 
         {trips.map((tr) => (
@@ -85,8 +98,20 @@ export default function Trips() {
                 <button className="icon-btn" aria-label={t("trips.delete")} style={{ color: "var(--text-2)" }} onClick={() => confirm(t("trips.confirmDelete")) && deleteTrip(tr.id)}><Icon name="trash" size={18} /></button>
               </div>
             </div>
-            {tr.visits.length === 0 ? <p className="muted small" style={{ margin: 0 }}>{t("trips.noVisits")}</p> : (
-              <div className="list-card">{tr.visits.map((v) => <VisitRow key={v.id} v={v} place={placeMap.get(v.place_id)} />)}</div>
+            {tr.visits.length === 0 && tr.routes.length === 0 ? <p className="muted small" style={{ margin: 0 }}>{t("trips.noVisits")}</p> : (
+              <div className="list-card">
+                {tr.routes.map((r) => (
+                  <Link key={r.id} href={`/route?id=${r.id}`} className="list-row" style={{ color: "var(--text)" }}>
+                    <span style={{ color: routeColor(r.type) }}><Icon name={routeIcon(r.type)} size={18} /></span>
+                    <span className="col flex1 min0" style={{ padding: "8px 0" }}>
+                      <span className="ellipsis" style={{ fontWeight: 500 }}>{r.name}</span>
+                      <span className="muted tiny">{fmtNum(r.distance_km || 0, 1)} km</span>
+                    </span>
+                    <span className="muted tiny">{fmtDate(r.date, { day: "numeric", month: "short" })}</span>
+                  </Link>
+                ))}
+                {tr.visits.map((v) => <VisitRow key={v.id} v={v} place={placeMap.get(v.place_id)} />)}
+              </div>
             )}
           </section>
         ))}

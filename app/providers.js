@@ -13,7 +13,7 @@ function RegistrationGate({ children }) {
   const sync = useSync();
   const path = usePathname();
   const router = useRouter();
-  const open = path === "/welcome";
+  const open = path === "/welcome" || path === "/reset";
   // chi ha già fatto l'accesso aspetta la prima sincronizzazione (il profilo può arrivare dal cloud)
   const waiting = !s._loaded || !sync.ready || (sync.user && !profileComplete(s) && !sync.lastSync && !sync.error);
   const ok = profileComplete(s);

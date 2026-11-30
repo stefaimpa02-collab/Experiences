@@ -1,17 +1,37 @@
 "use client";
-// Account: accesso con link via email e stato della sincronizzazione
+// Account: accesso con email e password, stato della sincronizzazione, cambio password, uscita
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Icon from "./Icon";
 import { useI18n } from "@/lib/i18n";
-import { signInWithEmail, signOut, syncNow, useSync } from "@/lib/sync";
+import { profileFields, useSettings } from "@/lib/settings";
+import { signInWithPassword, signUpWithPassword, syncNow, updatePassword, useSync } from "@/lib/sync";
+import { toast } from "./Toast";
+
+const MIN_PW = 8;
+
+function errText(err, t) {
+  const code = err?.code || "";
+  const msg = (err?.message || "").toLowerCase();
+  if (code === "invalid_credentials" || msg.includes("invalid login")) return t("auth.wrongPassword");
+  if (code === "email_not_confirmed" || msg.includes("not confirmed")) return t("auth.notConfirmed");
+  if (code === "already_registered" || code === "user_already_exists") return t("auth.alreadyRegistered");
+  return err?.message || String(err);
+}
 
 export default function AccountCard() {
   const { t, fmtDate } = useI18n();
+  const router = useRouter();
   const s = useSync();
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const settings = useSettings();
+  const [mode, setMode] = useState("login"); // login | create
+  const [email, setEmail] = useState(settings.email || "");
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [changing, setChanging] = useState(false);
 
   if (!s.configured)
     return (
@@ -23,30 +43,59 @@ export default function AccountCard() {
 
   if (!s.ready) return null;
 
+  const run = async (fn) => {
+    setBusy(true);
+    setError("");
+    try { await fn(); } catch (err) { setError(errText(err, t)); }
+    setBusy(false);
+  };
+
   if (!s.user)
     return (
       <section className="col gap-8">
         <span className="section-label">{t("account.title")}</span>
         <form
           className="card col gap-10"
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
-            setBusy(true);
-            setError("");
-            try { await signInWithEmail(email.trim()); setSent(true); } catch (err) { setError(err.message || String(err)); }
-            setBusy(false);
+            if (mode === "login") run(() => signInWithPassword(email.trim().toLowerCase(), pw));
+            else run(async () => {
+              const { needsConfirm } = await signUpWithPassword(email.trim().toLowerCase(), pw, profileFields({ ...settings, email: email.trim().toLowerCase() }));
+              if (needsConfirm) setNotice(t("auth.confirmSent", { email: email.trim() }));
+            });
           }}
         >
-          <span className="small" style={{ lineHeight: 1.45 }}>{t("account.intro")}</span>
-          {sent ? (
-            <p className="small" role="status" style={{ margin: 0, color: "var(--accent)" }}>{t("account.sent", { email })}</p>
+          <span className="small" style={{ lineHeight: 1.45 }}>{mode === "login" ? t("account.intro") : t("account.createIntro")}</span>
+          {notice ? (
+            <p className="small" role="status" style={{ margin: 0, color: "var(--accent)" }}>{notice}</p>
           ) : (
             <>
               <label className="field">
-                <span className="label">{t("account.email")}</span>
+                <span className="label">{t("auth.email")}</span>
                 <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </label>
-              <button className="btn btn-primary" disabled={busy || !email.includes("@")}>{t("account.send")}</button>
+              <label className="field">
+                <span className="label">{t("auth.password")}</span>
+                <input className="input" type="password" required minLength={mode === "create" ? MIN_PW : 1} autoComplete={mode === "login" ? "current-password" : "new-password"} value={pw} onChange={(e) => setPw(e.target.value)} />
+              </label>
+              {mode === "create" && (
+                <label className="field">
+                  <span className="label">{t("auth.password2")}</span>
+                  <input className="input" type="password" required minLength={MIN_PW} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+                </label>
+              )}
+              <button
+                className="btn btn-primary"
+                disabled={busy || !email.includes("@") || !pw || (mode === "create" && (pw.length < MIN_PW || pw !== pw2))}
+              >
+                {mode === "login" ? t("auth.login") : t("account.create")}
+              </button>
+              <div className="row between">
+                <button type="button" className="link-btn" onClick={() => { setMode(mode === "login" ? "create" : "login"); setError(""); }}>
+                  {mode === "login" ? t("account.noAccountYet") : t("account.haveAccount")}
+                </button>
+                {mode === "login" && <button type="button" className="link-btn" onClick={() => router.push("/welcome?mode=forgot")}>{t("auth.forgot")}</button>}
+              </div>
             </>
           )}
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
@@ -76,9 +125,36 @@ export default function AccountCard() {
           </span>
           <button className="btn btn-ghost btn-small" disabled={s.syncing} onClick={() => syncNow()}>{t("account.syncNow")}</button>
         </div>
+        {!changing ? (
+          <button className="list-row" style={{ minHeight: 52, width: "100%", background: "transparent", border: 0, color: "var(--text)", textAlign: "left" }} onClick={() => setChanging(true)}>
+            <span className="flex1">{t("account.changePassword")}</span>
+            <Icon name="chevron" size={16} />
+          </button>
+        ) : (
+          <form
+            className="col gap-10"
+            style={{ padding: 14 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(async () => { await updatePassword(pw); toast(t("auth.pwChanged")); setChanging(false); setPw(""); setPw2(""); });
+            }}
+          >
+            <label className="field">
+              <span className="label">{t("auth.newPassword")}</span>
+              <input className="input" type="password" required minLength={MIN_PW} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+            </label>
+            <label className="field">
+              <span className="label">{t("auth.password2")}</span>
+              <input className="input" type="password" required minLength={MIN_PW} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            </label>
+            <div className="row gap-10">
+              <button type="button" className="btn btn-ghost flex1" onClick={() => setChanging(false)}>{t("visit.cancel")}</button>
+              <button className="btn btn-primary flex1" disabled={busy || pw.length < MIN_PW || pw !== pw2}>{t("auth.savePassword")}</button>
+            </div>
+            {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
+          </form>
+        )}
       </div>
-      <button className="btn btn-ghost" onClick={() => signOut()}>{t("account.signOut")}</button>
-      <span className="tiny muted" style={{ lineHeight: 1.4 }}>{t("account.signOutNote")}</span>
     </section>
   );
 }

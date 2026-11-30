@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Desktop/Claude/App/Experiences_1.2/04-app
+cd ~/Progetti/App/Experiences_1.3/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -23,9 +23,11 @@ Senza Supabase l'app funziona lo stesso, con i dati solo sul dispositivo. Per at
 
 1. Crea un progetto gratuito su https://supabase.com (regione consigliata: Europa).
 2. **SQL Editor → New query**: incolla tutto `03-database/schema.sql` e premi **Run** (se l'avevi già eseguito con la 1.1, rieseguilo: aggiunge i campi della registrazione e le tabelle `categories` e `shares` senza toccare i dati). Crea tabelle, sicurezza (ognuno vede solo i propri dati) e il bucket privato `media` per le foto.
-3. **Authentication → URL Configuration**: *Site URL* `http://localhost:3000` (quando pubblicherai l'app, aggiungi anche il suo indirizzo).
+3. **Authentication → URL Configuration**: *Site URL* `http://localhost:3000` e, in *Redirect URLs*, aggiungi `http://localhost:3000/reset` (serve al link "Password dimenticata?"). Quando pubblicherai l'app, aggiungi anche il suo indirizzo e `…/reset`.
+   **Authentication → Sign In / Providers → Email**: deve essere attivo (lo è di default). Con *Confirm email* attivo chi si registra riceve un link di conferma prima di poter entrare; imposta *Minimum password length* a 8.
 4. Copia `.env.example` in `.env.local` e incolla *Project URL* e *Publishable key* (Project Settings → API). Riavvia `npm run dev`.
-5. Nell'app: **Impostazioni → Account**, inserisci l'email e apri il link che arriva. I dati già presenti sul dispositivo vengono caricati nel cloud.
+5. Nell'app: **registrati** con nome, cognome, data di nascita, email e **password** (oppure, se il profilo c'è già sul dispositivo, **Impostazioni → Account → Crea account**). Da lì in poi si rientra con **email e password**, da qualsiasi dispositivo: luoghi, visite, foto, percorsi, badge e obiettivi tornano a ogni accesso. I dati già presenti sul dispositivo vengono caricati nell'account.
+   Password dimenticata: dalla schermata di accesso → *Password dimenticata?* → arriva un link che apre `/reset` per sceglierne una nuova. In **Impostazioni → Account** si può anche cambiare password. **Esci** invia le ultime modifiche, poi svuota il dispositivo (i dati restano nell'account).
 
 Come funziona: l'app scrive sempre prima sul dispositivo (va anche offline) e mette le modifiche in coda; la coda parte appena c'è rete e un utente collegato. All'accesso scarica i dati del cloud; se lo stesso elemento è stato cambiato su due dispositivi, vince la modifica più recente. Nome e lingua sono salvati nel profilo.
 
@@ -43,12 +45,13 @@ Ogni modifica pubblicata su GitHub (in GitHub Desktop: *Commit* → *Push*) aggi
 
 | Cartella | Cosa contiene |
 |---|---|
-| `app/` | Le schermate: `/welcome` registrazione, `/` globo, `/lists` elenchi paesi/città/luoghi, `/categories` categorie, `/share` condivisione, `/map` mappa, `/add` nuova visita, `/place` scheda luogo, `/trips` viaggi, `/stats` statistiche, `/badges`, `/goals` obiettivi, `/settings` impostazioni |
+| `app/` | Le schermate: `/welcome` registrazione e accesso, `/reset` nuova password, `/share-map` condividi la mappa, `/routes` percorsi, `/routes/record` registrazione GPS, `/routes/plan` percorso a tappe, `/route` scheda percorso, `/` globo, `/lists` elenchi paesi/città/luoghi, `/categories` categorie, `/share` condivisione, `/map` mappa, `/add` nuova visita, `/place` scheda luogo, `/trips` viaggi, `/stats` statistiche, `/badges`, `/goals` obiettivi, `/settings` impostazioni |
 | `components/` | Globo/mappa (`MapView`, MapLibre GL con proiezione globe), barra di navigazione, riepilogo luogo, icone |
-| `lib/db.js` | Archivio dei dati sul dispositivo (IndexedDB, versione 2 con le categorie personalizzate). Le tabelle ricalcano `03-database/schema.sql` |
+| `lib/db.js` | Archivio dei dati sul dispositivo (IndexedDB, versione 3: categorie personalizzate e percorsi). Le tabelle ricalcano `03-database/schema.sql` |
+| `lib/routes.js` | Percorsi: lettura GPX/KML/GeoJSON, registrazione GPS, distanza, dislivello, semplificazione dei punti, esportazione GPX |
 | `lib/categories.js` | Categorie predefinite (colori e icone delle schermate di design) e personalizzate |
 | `lib/shareCard.js` | Immagine da condividere (storia 1080×1920 o post 1080×1080) disegnata sul dispositivo |
-| `lib/supabase.js`, `lib/sync.js` | Login con link via email e sincronizzazione con Supabase (dati e foto) |
+| `lib/supabase.js`, `lib/sync.js` | Accesso con email e password (o link via email) e sincronizzazione con Supabase (dati, foto e percorsi) |
 | `lib/stats.js` | Statistiche e regole dei badge (bronzo/argento/oro e speciali) |
 | `lib/geo.js` | Paesi (Natural Earth), ricerca luoghi con Nominatim/OpenStreetMap, rotte dei voli |
 | `lib/i18n.js` + `messages/` | Lingue: `en.json` e `it.json`, il codice usa solo chiavi, es. `t("home.title")` |
@@ -67,9 +70,18 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **1.2** – Nuove categorie (pub e bar, caffè, negozi, hotel, musei, natura) e categorie personalizzate con nome, icona e colore (Impostazioni → Categorie, o "+ Nuova categoria" quando aggiungi una visita)
 - **1.2** – Condivisione dei badge: immagine per storia o post, menu di condivisione del telefono (Instagram, WhatsApp, TikTok…), WhatsApp e X anche via link, salva immagine, copia testo
 
+- **1.3** – Account con **email e password**: registrazione, accesso, password dimenticata (`/reset`), cambio password, uscita che svuota il dispositivo. Rimane anche l'accesso con link via email
+- **1.3** – **Percorsi** (Viaggi → Percorsi): trekking, moto, auto e bici. *Registra* traccia il percorso col GPS del telefono (con l'app aperta e lo schermo acceso); *Importa GPX* legge file GPX, KML o GeoJSON (Komoot, Strava, Wikiloc, Google Earth, navigatori). I percorsi compaiono come linee colorate su globo e mappa; ognuno ha distanza, durata, dislivello, profilo altimetrico, esportazione GPX e può stare in un viaggio. Nuovi badge *Motoviaggiatore* (1.000 km in moto) ed *Escursionista* (100 km a piedi)
+
+- **1.3** – **Esci dall'account** in fondo alle Impostazioni: si torna alla pagina di registrazione (con l'account nel cloud i dati restano lì; senza account, uscire cancella i dati del dispositivo e lo chiede prima). Firma *S.I.* nella pagina iniziale e in Impostazioni
+- **1.3** – **Condividi la mia mappa** (icona di condivisione sul globo): mappamondo con i paesi visitati e i percorsi, più gli elenchi scelti (paesi, città, ristoranti e altre categorie, percorsi) per **mese, anno o totale**; formato storia o post (`app/share-map`, `lib/mapCard.js`)
+- **1.3** – "Nuova visita" diventa **"Nuova esperienza"**
+- **1.3** – **Percorsi a tappe** (Percorsi → *Per punti*): fino a 10 tappe toccando la mappa o cercando un luogo; la linea segue le strade (servizio gratuito OSRM di FOSSGIS su OpenStreetMap: a piedi, bici, auto/moto) oppure va dritta. Le tappe si possono modificare dopo (*Modifica tappe*)
+
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale
-- Import GPX, modalità offline, mappa pubblica condivisa (fase 4)
+- Modalità offline completa, mappa pubblica condivisa (fase 4)
+- Registrazione dei percorsi con lo schermo spento: un'app web non può usare il GPS in secondo piano, servirà la versione per App Store / Google Play
 - Pagine dei Termini e dell'Informativa privacy (la casella in registrazione c'è, i testi no)
 - Accesso con Apple/Google (le schermate li prevedono: vanno prima attivati in Supabase → Authentication → Providers)
 - Link pubblico ai traguardi (tabella `shares` pronta nello schema): oggi si condivide l'immagine
@@ -81,3 +93,11 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **App**: i testi inseriti (es. nomi delle categorie) sono mostrati come testo, mai eseguiti; intestazioni di sicurezza attive (l'app non può essere incorporata in altri siti; fotocamera e microfono disattivati).
 - **Dipendenze**: `npm audit` senza vulnerabilità note.
 - **Da sapere**: i dati del profilo stanno anche nel browser del dispositivo (come tutti i luoghi). Il server di sviluppo aperto sulla Wi-Fi (`-H 0.0.0.0`) va usato solo sulla rete di casa, non su Wi-Fi pubbliche. Per pubblicare l'app serve HTTPS (es. Vercel), che sblocca anche GPS e menu di condivisione sul telefono.
+
+## Sicurezza – controllo della 1.3 (01/12/2026)
+
+- **Supabase dal vivo, visto da un estraneo** (solo con la chiave pubblica, senza account): tutte le 14 tabelle restituiscono zero righe, lo spazio foto `media` è privato (non si elenca e non si apre con un link diretto), la struttura del database non è pubblica, la conferma dell'email è attiva.
+- **Codice**: percorsi solo del proprietario (anche dentro un viaggio altrui non si possono inserire), limiti su nome, note e numero di punti rispettati dall'app; import GPX/KML/GeoJSON provato con file rotti, coordinate impossibili, "entity bomb", tentativo di leggere file del computer e nomi con codice HTML: tutto respinto o mostrato come semplice testo. `/reset` senza link valido non permette di cambiare password.
+- **Corretto**: "Esci" senza account lasciava la coda delle modifiche da inviare (solo id, senza contenuti); un file chiamato solo `.gpx` dava un percorso senza nome che il database rifiutava.
+- **Da controllare a mano in Supabase** (non verificabile da fuori): *Authentication → Sign In / Providers → Email → Minimum password length* = 8 (l'app lo chiede già, ma il server deve imporlo anche lui).
+- **Da sapere**: il repository GitHub è **pubblico** (il codice si può leggere; non contiene chiavi segrete). In registrazione, se l'email esiste già l'app lo dice: comodo, ma rivela a chi prova che quell'email usa Experiences. Le tappe dei percorsi a tappe vengono inviate al servizio di calcolo strade OSRM (FOSSGIS) e le ricerche a Nominatim.

@@ -1,32 +1,61 @@
 "use client";
-// Registrazione (obbligatoria al primo avvio): nome, cognome, data di nascita, email.
-// I dati restano sul dispositivo; se Supabase è collegato arriva anche un link via email
-// che conferma l'indirizzo e attiva la sincronizzazione. "Accedi" serve su un nuovo dispositivo.
+// Registrazione e accesso.
+// Dalla 1.3 l'account ha una password: ci si registra una volta (nome, cognome, data di nascita,
+// email e password) e poi si rientra con email e password, anche da un altro dispositivo.
+// Tutto quello che si inserisce resta nell'account (Supabase) e torna a ogni accesso.
+// Senza Supabase collegato il profilo resta solo su questo dispositivo, come prima.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 import { profileComplete, profileFields, updateSettings, useSettings } from "@/lib/settings";
-import { saveProfile, signInWithEmail, useSync } from "@/lib/sync";
+import { saveProfile, sendPasswordReset, signInWithEmail, signInWithPassword, signUpWithPassword, useSync } from "@/lib/sync";
+import { localDay } from "@/lib/dates";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
+const MIN_PW = 8;
+const validEmail = (e) => /\S+@\S+\.\S+/.test(e);
+
+// messaggi d'errore di Supabase → testi dell'app
+function authError(err, t) {
+  const code = err?.code || "";
+  const msg = (err?.message || "").toLowerCase();
+  if (code === "invalid_credentials" || msg.includes("invalid login")) return t("auth.wrongPassword");
+  if (code === "email_not_confirmed" || msg.includes("not confirmed")) return t("auth.notConfirmed");
+  if (code === "already_registered" || code === "user_already_exists" || msg.includes("already registered")) return t("auth.alreadyRegistered");
+  if (code === "weak_password" || msg.includes("password should")) return t("auth.weakPassword", { n: MIN_PW });
+  if (code === "over_email_send_rate_limit" || msg.includes("rate limit")) return t("auth.rateLimit");
+  return err?.message || String(err);
+}
 
 export default function Welcome() {
   const { t, lang, setLang } = useI18n();
   const router = useRouter();
   const s = useSettings();
   const sync = useSync();
-  const [mode, setMode] = useState("signup");
-  const [f, setF] = useState({ firstName: "", lastName: "", birthDate: "", email: "" });
+  const [mode, setMode] = useState("signup"); // signup | login | forgot
+  const [f, setF] = useState({ firstName: "", lastName: "", birthDate: "", email: "", password: "", password2: "" });
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [sent, setSent] = useState("");
+  const [notice, setNotice] = useState(""); // messaggio dopo l'invio (conferma email, link, reset)
+  const [showPw, setShowPw] = useState(false);
+  const [stay, setStay] = useState(false); // aperta di proposito (es. "Password dimenticata?" dalle Impostazioni)
+
+  // /welcome?mode=login (es. dopo l'uscita dall'account)
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("mode");
+    if (m === "login" && supabaseReady()) { setMode("login"); setStay(true); }
+    if (m === "forgot" && supabaseReady()) { setMode("forgot"); setStay(true); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const supabaseReady = () => sync.configured;
 
   // precompila con quello che c'è già (es. il nome scelto nella versione precedente)
   useEffect(() => {
     if (!s._loaded) return;
     setF((cur) => ({
+      ...cur,
       firstName: cur.firstName || s.firstName || (s.name || "").split(" ")[0] || "",
       lastName: cur.lastName || s.lastName || (s.name || "").split(" ").slice(1).join(" ") || "",
       birthDate: cur.birthDate || s.birthDate || "",
@@ -35,47 +64,82 @@ export default function Welcome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s._loaded]);
 
-  // accesso riuscito su un nuovo dispositivo: il profilo arriva dal cloud
+  // accesso riuscito: il profilo arriva dal cloud, si entra nell'app
   useEffect(() => {
-    if (profileComplete(s) && (mode === "login" || !sent)) router.replace("/");
-  }, [s, mode, sent, router]);
+    if (profileComplete(s) && (sync.user || (!notice && !stay))) router.replace("/");
+  }, [s, sync.user, notice, stay, router]);
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const go = (m) => { setMode(m); setError(""); setNotice(""); };
   const validBirth = f.birthDate && f.birthDate >= "1900-01-01" && f.birthDate <= today();
-  const canSubmit = f.firstName.trim() && f.lastName.trim() && validBirth && /\S+@\S+\.\S+/.test(f.email) && terms;
+  const pwOk = !sync.configured || (f.password.length >= MIN_PW && f.password === f.password2);
+  const canSignup = f.firstName.trim() && f.lastName.trim() && validBirth && validEmail(f.email) && terms && pwOk;
 
   const signup = async (e) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSignup) return;
     setBusy(true);
     setError("");
     const next = { firstName: f.firstName.trim(), lastName: f.lastName.trim(), birthDate: f.birthDate, email: f.email.trim().toLowerCase() };
     const name = `${next.firstName} ${next.lastName}`;
+    let needsConfirm = false;
     if (sync.configured && !sync.user) {
       try {
-        await signInWithEmail(next.email, { ...profileFields(next), language: lang });
+        ({ needsConfirm } = await signUpWithPassword(next.email, f.password, { ...profileFields(next), language: lang }));
       } catch (err) {
-        setError(err.message || String(err));
+        setError(authError(err, t));
         setBusy(false);
         return;
       }
     }
     setBusy(false);
-    if (sync.configured && !sync.user) setSent(next.email);
     updateSettings({ ...next, name, registered: true, termsAcceptedAt: new Date().toISOString() });
     if (sync.user) saveProfile(profileFields(next));
-    if (!sync.configured || sync.user) router.replace("/");
+    if (needsConfirm) setNotice(t("auth.confirmSent", { email: next.email }));
+    else router.replace("/");
   };
 
   const login = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError("");
-    // per non rivelare quali email sono registrate, il messaggio è lo stesso in ogni caso
-    try { await signInWithEmail(f.email.trim().toLowerCase(), null, { createUser: false }); } catch {}
-    setSent(f.email.trim());
+    try {
+      await signInWithPassword(f.email.trim().toLowerCase(), f.password);
+      // la sincronizzazione scarica profilo e dati; il reindirizzamento parte da solo
+    } catch (err) {
+      setError(authError(err, t));
+    }
     setBusy(false);
   };
+
+  const forgot = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    // per non rivelare quali email sono registrate, il messaggio è lo stesso in ogni caso
+    try { await sendPasswordReset(f.email.trim().toLowerCase()); } catch (err) { if (/rate limit/i.test(err?.message || "")) { setError(authError(err, t)); setBusy(false); return; } }
+    setNotice(t("auth.resetSent", { email: f.email.trim() }));
+    setBusy(false);
+  };
+
+  const magicLink = async () => {
+    if (!validEmail(f.email)) { setError(t("auth.emailFirst")); return; }
+    setBusy(true);
+    setError("");
+    try { await signInWithEmail(f.email.trim().toLowerCase(), null, { createUser: false }); } catch {}
+    setNotice(t("auth.checkLogin", { email: f.email.trim() }));
+    setBusy(false);
+  };
+
+  const pwInput = (key, label, autoComplete, describedBy) => (
+    <label className="field">
+      <span className="label">{label}</span>
+      <input className="input" type={showPw ? "text" : "password"} required minLength={MIN_PW} autoComplete={autoComplete} value={f[key]} onChange={set(key)} aria-describedby={describedBy} />
+    </label>
+  );
+
+  const title = mode === "signup" ? t("auth.title") : mode === "login" ? t("auth.loginTitle") : t("auth.forgotTitle");
+  const intro = mode === "signup" ? t("auth.intro") : mode === "login" ? t("auth.loginIntro") : t("auth.forgotIntro");
 
   return (
     <main className="screen no-nav welcome">
@@ -87,15 +151,16 @@ export default function Welcome() {
       </div>
       <div className="col gap-10" style={{ alignItems: "center", textAlign: "center" }}>
         <Logo />
-        <h1 style={{ fontSize: 26 }}>{mode === "signup" ? t("auth.title") : t("auth.loginTitle")}</h1>
-        <p className="small muted" style={{ margin: 0, maxWidth: 320, lineHeight: 1.45 }}>{mode === "signup" ? t("auth.intro") : t("auth.loginIntro")}</p>
+        <h1 style={{ fontSize: 26 }}>{title}</h1>
+        <p className="small muted" style={{ margin: 0, maxWidth: 320, lineHeight: 1.45 }}>{intro}</p>
       </div>
 
-      {sent ? (
+      {notice ? (
         <div className="card col gap-12" role="status">
-          <p style={{ margin: 0, lineHeight: 1.45 }}>{t(mode === "login" ? "auth.checkLogin" : "auth.checkEmail", { email: sent })}</p>
+          <p style={{ margin: 0, lineHeight: 1.45 }}>{notice}</p>
           {mode === "signup" && <button className="btn btn-primary btn-lg" onClick={() => router.replace("/")}>{t("auth.continue")}</button>}
-          {mode === "login" && <button className="btn btn-ghost" onClick={() => setSent("")}>{t("auth.useOtherEmail")}</button>}
+          {mode !== "login" && sync.configured && <button className="btn btn-ghost" onClick={() => go("login")}>{t("auth.goToLogin")}</button>}
+          {mode === "login" && <button className="btn btn-ghost" onClick={() => setNotice("")}>{t("auth.useOtherEmail")}</button>}
         </div>
       ) : mode === "signup" ? (
         <form className="col gap-10" onSubmit={signup} noValidate>
@@ -120,33 +185,61 @@ export default function Welcome() {
             <span className="label">{t("auth.email")}</span>
             <input className="input" type="email" required autoComplete="email" inputMode="email" placeholder="name@email.com" value={f.email} onChange={set("email")} />
           </label>
+          {sync.configured && (
+            <>
+              {pwInput("password", t("auth.password"), "new-password", "pw-note")}
+              {pwInput("password2", t("auth.password2"), "new-password")}
+              <span id="pw-note" className="tiny" style={{ color: f.password2 && f.password !== f.password2 ? "var(--danger)" : "var(--text-2)" }}>
+                {f.password2 && f.password !== f.password2 ? t("auth.pwMismatch") : t("auth.pwRule", { n: MIN_PW })}
+              </span>
+              <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "#3DD6C4" }} />{t("auth.showPassword")}</label>
+            </>
+          )}
           <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "#3DD6C4" }} />
             <span>{t("auth.acceptTerms")}</span>
           </label>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
-          <button className="btn btn-primary btn-lg" disabled={!canSubmit || busy}>{busy ? t("visit.saving") : t("auth.create")}</button>
+          <button className="btn btn-primary btn-lg" disabled={!canSignup || busy}>{busy ? t("visit.saving") : t("auth.create")}</button>
           {!sync.configured && <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{t("auth.localOnly")}</span>}
         </form>
-      ) : (
+      ) : mode === "login" ? (
         <form className="col gap-10" onSubmit={login}>
           <label className="field">
             <span className="label">{t("auth.email")}</span>
             <input className="input" type="email" required autoComplete="email" inputMode="email" value={f.email} onChange={set("email")} />
           </label>
+          {pwInput("password", t("auth.password"), "current-password")}
+          <div className="row between">
+            <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "#3DD6C4" }} />{t("auth.showPassword")}</label>
+            <button type="button" className="link-btn" onClick={() => go("forgot")}>{t("auth.forgot")}</button>
+          </div>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
-          <button className="btn btn-primary btn-lg" disabled={busy || !/\S+@\S+\.\S+/.test(f.email)}>{t("account.send")}</button>
+          <button className="btn btn-primary btn-lg" disabled={busy || !validEmail(f.email) || !f.password}>{busy ? t("auth.loggingIn") : t("auth.login")}</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={magicLink}>{t("auth.magicLink")}</button>
+        </form>
+      ) : (
+        <form className="col gap-10" onSubmit={forgot}>
+          <label className="field">
+            <span className="label">{t("auth.email")}</span>
+            <input className="input" type="email" required autoComplete="email" inputMode="email" value={f.email} onChange={set("email")} />
+          </label>
+          {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
+          <button className="btn btn-primary btn-lg" disabled={busy || !validEmail(f.email)}>{t("auth.sendReset")}</button>
+          <button type="button" className="btn btn-ghost" onClick={() => go("login")}>{t("auth.backToLogin")}</button>
         </form>
       )}
 
-      {sync.configured && !sent && (
+      {sync.configured && !notice && mode !== "forgot" && (
         <p className="small muted" style={{ margin: 0, textAlign: "center" }}>
           {mode === "signup" ? t("auth.haveAccount") : t("auth.noAccount")}{" "}
-          <button className="link-btn" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setError(""); }}>
+          <button className="link-btn" onClick={() => go(mode === "signup" ? "login" : "signup")}>
             {mode === "signup" ? t("auth.login") : t("auth.create")}
           </button>
         </p>
       )}
+
+      <p className="signature">{t("auth.createdBy")} <em>S.I.</em></p>
     </main>
   );
 }

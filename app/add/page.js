@@ -13,8 +13,9 @@ import { allCategories, DETAIL_FIELDS, guessCategory, catColor, catIcon, catLabe
 import { readGps, resizeImage } from "@/lib/photos";
 import { badgeLabel, syncBadges } from "@/lib/stats";
 import { useSettings } from "@/lib/settings";
+import { localDay } from "@/lib/dates";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 
 function fromResult(r) {
   return {

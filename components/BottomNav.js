@@ -23,7 +23,7 @@ export default function BottomNav() {
             <Icon name="plus" size={26} stroke={2.4} />
           </Link>
         ) : (
-          <Link key={it.href} href={it.href} className={"nav-item" + (path === it.href || (it.href === "/stats" && ["/badges", "/goals"].includes(path)) ? " active" : "")} aria-current={path === it.href ? "page" : undefined}>
+          <Link key={it.href} href={it.href} className={"nav-item" + (path === it.href || (it.href === "/stats" && ["/badges", "/goals"].includes(path)) || (it.href === "/trips" && (path.startsWith("/routes") || path === "/route")) ? " active" : "")} aria-current={path === it.href ? "page" : undefined}>
             <Icon name={it.icon} size={24} stroke={1.8} />
             {t(it.key)}
           </Link>

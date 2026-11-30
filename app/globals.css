@@ -269,3 +269,7 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
 .share-app { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) { .share-app { font-size: 10.5px; } .share-app > span { width: 46px; height: 46px; } }
 @media (max-width: 340px) { .share-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; } }
+
+/* firma del creatore (pagina iniziale e Impostazioni) */
+.signature { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--text-2); letter-spacing: .02em; }
+.signature em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 17px; color: var(--text); letter-spacing: .06em; }

@@ -9,6 +9,7 @@ import { put, remove, uid, useData } from "@/lib/db";
 import { useCountries } from "@/lib/geo";
 import { computeStats } from "@/lib/stats";
 import { catColor, catLabel } from "@/lib/categories";
+import { localDay } from "@/lib/dates";
 
 const KINDS = ["countries", "stadiums", "airports", "restaurants", "places", "custom"];
 
@@ -31,7 +32,7 @@ export default function Goals() {
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ kind: "countries", target: 25, due_date: `${new Date().getFullYear() + 1}-12-31`, title: "" });
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const upcoming = data.trips.filter((tr) => tr.start_date && tr.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
   const wishes = data.places.filter((p) => p.wish && !st.byPlace.has(p.id));
   const goals = [...data.goals].sort((a, b) => (a.due_date || "9").localeCompare(b.due_date || "9"));

@@ -491,5 +491,23 @@
     "point": "Stop {n}",
     "points": "{n} stops",
     "editPoints": "Edit stops"
+  },
+  "here": {
+    "button": "I'm here",
+    "locating": "Locating…",
+    "title": "Where are you?",
+    "accuracy": "Your position, accurate to about {m} m",
+    "loading": "Looking for places nearby…",
+    "beenN": "You've been here {n}×",
+    "inAtlas": "In your atlas",
+    "thisPoint": "This exact spot",
+    "thisPointNote": "A view, a trail, a place without a name",
+    "takePhoto": "Take a photo",
+    "photoReady": "Photo ready: it will be added to the experience",
+    "photoAlt": "Photo just taken",
+    "removePhoto": "Remove photo",
+    "opening": "Opening…",
+    "denied": "Location access is off. Allow it in your browser or phone settings.",
+    "unavailable": "Couldn't find your position. Try again outdoors."
   }
 }

@@ -491,5 +491,23 @@
     "point": "Tappa {n}",
     "points": "{n} tappe",
     "editPoints": "Modifica tappe"
+  },
+  "here": {
+    "button": "Sono qui",
+    "locating": "Cerco…",
+    "title": "Dove sei?",
+    "accuracy": "La tua posizione, precisa a circa {m} m",
+    "loading": "Cerco i posti qui vicino…",
+    "beenN": "Ci sei già stato {n} volte",
+    "inAtlas": "Già nel tuo atlante",
+    "thisPoint": "Questo punto",
+    "thisPointNote": "Un panorama, un sentiero, un posto senza nome",
+    "takePhoto": "Fai una foto",
+    "photoReady": "Foto pronta: verrà aggiunta all'esperienza",
+    "photoAlt": "Foto appena scattata",
+    "removePhoto": "Togli la foto",
+    "opening": "Apro…",
+    "denied": "L'accesso alla posizione è disattivato. Attivalo nelle impostazioni del browser o del telefono.",
+    "unavailable": "Non riesco a trovare la tua posizione. Riprova all'aperto."
   }
 }

@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import MapView from "@/components/MapView";
 import BottomNav from "@/components/BottomNav";
 import PlaceSheet from "@/components/PlaceSheet";
+import HereSheet from "@/components/HereSheet";
+import { currentPosition } from "@/lib/geo";
+import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
 import Icon from "@/components/Icon";
 import { placeName, useI18n } from "@/lib/i18n";
@@ -19,6 +22,20 @@ export default function Home() {
   const [category, setCategory] = useState("all");
   const [selected, setSelected] = useState(null);
   const [q, setQ] = useState("");
+  const [here, setHere] = useState(null); // { lat, lng, accuracy }
+  const [locating, setLocating] = useState(false);
+  const findMe = async () => {
+    setLocating(true);
+    setSelected(null);
+    try {
+      const pos = await currentPosition();
+      setHere(pos);
+      mapRef.current?.flyTo({ center: [pos.lng, pos.lat], zoom: 16 });
+    } catch (e) {
+      toast(e.message === "denied" ? t("here.denied") : t("here.unavailable"), "error");
+    }
+    setLocating(false);
+  };
   const mapRef = useRef(null);
   const router = useRouter();
   const { data, stats, points, countries, routes, tracks } = useAtlas({ category });
@@ -54,6 +71,7 @@ export default function Home() {
             padding={{ top: 230, bottom: 110, left: 0, right: 0 }}
             onSelect={setSelected}
             ariaLabel={t("home.title")}
+            me={here}
           />
         )}
         <div className="map-overlay-top">
@@ -102,13 +120,15 @@ export default function Home() {
           </div>
         </div>
         <div className="map-overlay-bottom">
-          {place ? (
+          {here ? (
+            <HereSheet here={here} onClose={() => setHere(null)} />
+          ) : place ? (
             <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />
           ) : (
             <>
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
-                <div className="row between gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}>
-                  <p className="hint" style={{ margin: 0, textAlign: "left" }}>{t("home.hint")}</p>
+                <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end" }}>
+                  <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "rgba(21,35,58,.92)", color: "#7FB0FF", flex: "none" }}><Icon name="locate" size={14} />{locating ? t("here.locating") : t("here.button")}</button>
                   <Link href="/share-map" className="btn btn-ghost btn-small" style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", flex: "none" }}><Icon name="share" size={14} />{t("shareMap.open")}</Link>
                 </div>
               )}

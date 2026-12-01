@@ -157,7 +157,7 @@ export default function Settings() {
         <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{sync.user ? t("account.signOutNote") : t("settings.signOutLocalNote")}</span>
       </section>
 
-      <p className="signature">Experiences 1.3 · <em>S.I.</em></p>
+      <p className="signature">Experiences 2.0 · <em>S.I.</em></p>
     </main>
   );
 }

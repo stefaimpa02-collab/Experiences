@@ -1,5 +1,5 @@
 "use client";
-// Nuova visita: cerca il luogo per nome, sceglilo sulla mappa o da una foto con GPS
+// Nuova esperienza: cerca il luogo per nome, sceglilo sulla mappa o da una foto con GPS
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -60,6 +60,18 @@ function AddVisit() {
     if (!id || !data.ready || place) return;
     const p = data.places.find((x) => x.id === id);
     if (p) { setPlace(p); setCategory(p.category); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.ready]);
+
+  // arrivo da "Sono qui": luogo già scelto (e magari una foto appena fatta)
+  useEffect(() => {
+    if (params.get("from") !== "here" || !data.ready || place) return;
+    let pre = null;
+    try { pre = JSON.parse(sessionStorage.getItem("exp.prefill") || "null"); sessionStorage.removeItem("exp.prefill"); } catch {}
+    if (!pre?.place || Date.now() - (pre.at || 0) > 30 * 60 * 1000) return;
+    const p = pre.place.id ? data.places.find((x) => x.id === pre.place.id) : pre.place;
+    if (p) { setPlace(p); setCategory(p.category || "other"); }
+    if (pre.photo) fetch(pre.photo).then((r) => r.blob()).then((blob) => setPhotos((cur) => [...cur, { blob, url: URL.createObjectURL(blob) }])).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.ready]);
 

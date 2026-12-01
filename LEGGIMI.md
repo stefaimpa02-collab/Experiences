@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Progetti/App/Experiences_1.3/04-app
+cd ~/Progetti/App/Experiences_2.0/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -77,6 +77,8 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **1.3** – **Condividi la mia mappa** (icona di condivisione sul globo): mappamondo con i paesi visitati e i percorsi, più gli elenchi scelti (paesi, città, ristoranti e altre categorie, percorsi) per **mese, anno o totale**; formato storia o post (`app/share-map`, `lib/mapCard.js`)
 - **1.3** – "Nuova visita" diventa **"Nuova esperienza"**
 - **1.3** – **Percorsi a tappe** (Percorsi → *Per punti*): fino a 10 tappe toccando la mappa o cercando un luogo; la linea segue le strade (servizio gratuito OSRM di FOSSGIS su OpenStreetMap: a piedi, bici, auto/moto) oppure va dritta. Le tappe si possono modificare dopo (*Modifica tappe*)
+
+- **2.0** – **Sono qui** (globo e mappa, pulsante col mirino): legge la posizione attuale (una volta sola), mostra il puntino blu e propone i luoghi già nel tuo atlante vicini, i posti intorno da OpenStreetMap (Overpass API, gratuita) e "Questo punto"; si può fare subito una foto. Scelto il luogo si apre *Nuova esperienza* già compilata. Sul telefono serve l'app in HTTPS (Vercel)
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

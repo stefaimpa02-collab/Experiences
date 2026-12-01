@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import MapView from "@/components/MapView";
 import BottomNav from "@/components/BottomNav";
 import PlaceSheet from "@/components/PlaceSheet";
+import HereSheet from "@/components/HereSheet";
+import { currentPosition } from "@/lib/geo";
+import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
 import Icon from "@/components/Icon";
 import { useI18n } from "@/lib/i18n";
@@ -37,10 +40,16 @@ function MapScreen() {
   const place = data.places.find((p) => p.id === selected);
   const visibleCount = view ? points.filter((p) => view.bounds.contains([p.lng, p.lat])).length : points.length;
 
-  const locate = () => {
-    navigator.geolocation?.getCurrentPosition((pos) =>
-      mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 13 })
-    );
+  const [here, setHere] = useState(null);
+  const locate = async () => {
+    setSelected(null);
+    try {
+      const pos = await currentPosition();
+      setHere(pos);
+      mapRef.current?.flyTo({ center: [pos.lng, pos.lat], zoom: 16 });
+    } catch (e) {
+      toast(e.message === "denied" ? t("here.denied") : t("here.unavailable"), "error");
+    }
   };
 
   return (
@@ -49,7 +58,7 @@ function MapScreen() {
         {initial && (
           <MapView ref={mapRef} points={points} countries={countries} routes={routes}
             tracks={tracks}
-            onSelectTrack={(id) => router.push(`/route?id=${id}`)} initial={initial} onSelect={setSelected} onMove={setView} ariaLabel={t("nav.map")} />
+            onSelectTrack={(id) => router.push(`/route?id=${id}`)} initial={initial} onSelect={setSelected} onMove={setView} ariaLabel={t("nav.map")} me={here} />
         )}
         <div className="map-overlay-top">
           <div className="row gap-10" style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}>
@@ -88,10 +97,10 @@ function MapScreen() {
         <div className="map-controls">
           <button aria-label={t("map.zoomIn")} onClick={() => mapRef.current?.zoomIn()}>+</button>
           <button aria-label={t("map.zoomOut")} onClick={() => mapRef.current?.zoomOut()}>−</button>
-          <button aria-label={t("map.myLocation")} onClick={locate} style={{ color: "var(--accent)" }}><Icon name="locate" size={18} /></button>
+          <button aria-label={t("here.button")} onClick={locate} style={{ color: "#7FB0FF" }}><Icon name="locate" size={18} /></button>
         </div>
         <div className="map-overlay-bottom">
-          {place && <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
+          {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place && <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
         </div>
       </main>
       <BottomNav />

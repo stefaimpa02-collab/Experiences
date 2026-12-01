@@ -38,13 +38,14 @@ function tracksGeoJSON(tracks) {
 }
 
 const MapView = forwardRef(function MapView(
-  { points = [], countries = null, routes = [], tracks = [], waypoints = [], onSelectTrack, initial = { center: [12, 42], zoom: 1.6 }, padding = null, autoRotate = false, onSelect, onPick, pickMarker, onMove, ariaLabel },
+  { points = [], countries = null, routes = [], tracks = [], waypoints = [], me = null, onSelectTrack, initial = { center: [12, 42], zoom: 1.6 }, padding = null, autoRotate = false, onSelect, onPick, pickMarker, onMove, ariaLabel },
   ref
 ) {
   const el = useRef(null);
   const mapRef = useRef(null);
   const libRef = useRef(null);
   const markerRef = useRef(null);
+  const meRef = useRef(null);
   const ready = useRef(false);
   const latest = useRef({});
   latest.current = { points, countries, routes, tracks, waypoints, onSelect, onSelectTrack, onPick, onMove, autoRotate };
@@ -203,6 +204,24 @@ const MapView = forwardRef(function MapView(
     if (lib && map) set();
     else { const id = setInterval(() => { if (libRef.current && mapRef.current) { clearInterval(id); set(); } }, 200); return () => clearInterval(id); }
   }, [pickMarker]);
+
+  // Puntino blu della posizione attuale ("Sono qui")
+  useEffect(() => {
+    if (!me) { meRef.current?.remove(); meRef.current = null; return; }
+    const set = () => {
+      const lib = libRef.current;
+      if (!lib || !mapRef.current) return false;
+      if (!meRef.current) {
+        const dot = document.createElement("div");
+        dot.className = "me-dot";
+        dot.setAttribute("aria-hidden", "true");
+        meRef.current = new lib.Marker({ element: dot });
+      }
+      meRef.current.setLngLat([me.lng, me.lat]).addTo(mapRef.current);
+      return true;
+    };
+    if (!set()) { const id = setInterval(() => { if (set()) clearInterval(id); }, 200); return () => clearInterval(id); }
+  }, [me]);
 
   return <div ref={el} className="map-canvas" role="application" aria-label={ariaLabel} />;
 });

@@ -1,11 +1,11 @@
 "use client";
-// Account: accesso con email e password, stato della sincronizzazione, cambio password, uscita
+// Account: accesso con email e password, stato della sincronizzazione, cambio password, eliminazione dell'account (2.0)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "./Icon";
 import { useI18n } from "@/lib/i18n";
 import { profileFields, useSettings } from "@/lib/settings";
-import { signInWithPassword, signUpWithPassword, syncNow, updatePassword, useSync } from "@/lib/sync";
+import { deleteAccount, signInWithPassword, signUpWithPassword, syncNow, updatePassword, useSync } from "@/lib/sync";
 import { toast } from "./Toast";
 
 const MIN_PW = 8;
@@ -32,6 +32,8 @@ export default function AccountCard() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [changing, setChanging] = useState(false);
+  const [deleting, setDeleting] = useState(false); // pannello "Elimina account" aperto
+  const [word, setWord] = useState("");
 
   if (!s.configured)
     return (
@@ -155,6 +157,42 @@ export default function AccountCard() {
           </form>
         )}
       </div>
+
+      {/* Eliminazione dell'account: per sempre, su tutti i dispositivi. Si conferma scrivendo ELIMINA / DELETE */}
+      {!deleting ? (
+        <button className="btn btn-ghost" style={{ color: "var(--danger)" }} onClick={() => { setDeleting(true); setWord(""); setError(""); }}>
+          {t("account.deleteTitle")}
+        </button>
+      ) : (
+        <form
+          className="card col gap-10"
+          style={{ borderColor: "var(--danger)" }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (word.trim().toUpperCase() !== t("account.deleteWord")) return;
+            run(async () => {
+              try { await deleteAccount(); }
+              catch (err) { if (err?.code === "offline") throw new Error(t("account.deleteOffline")); throw err; }
+              toast(t("account.deleted"));
+              router.replace("/welcome");
+            });
+          }}
+        >
+          <span style={{ fontWeight: 600, color: "var(--danger)" }}>{t("account.deleteTitle")}</span>
+          <span className="small" style={{ lineHeight: 1.45 }}>{t("account.deleteIntro")}</span>
+          <label className="field">
+            <span className="label">{t("account.deleteType", { word: t("account.deleteWord") })}</span>
+            <input className="input" autoComplete="off" autoCapitalize="characters" value={word} onChange={(e) => setWord(e.target.value)} />
+          </label>
+          <div className="row gap-10">
+            <button type="button" className="btn btn-ghost flex1" disabled={busy} onClick={() => setDeleting(false)}>{t("visit.cancel")}</button>
+            <button className="btn btn-danger flex1" disabled={busy || word.trim().toUpperCase() !== t("account.deleteWord")}>
+              {busy ? t("account.deleting") : t("account.deleteButton")}
+            </button>
+          </div>
+          {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
+        </form>
+      )}
     </section>
   );
 }

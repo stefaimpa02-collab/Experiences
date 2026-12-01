@@ -13,7 +13,7 @@ npm install      # solo la prima volta (copia anche i confini dei paesi in publi
 npm run dev      # poi apri http://localhost:3000
 ```
 
-Al primo avvio chiede la registrazione (nome, cognome, data di nascita, email). Per provarla subito: **Impostazioni → Carica dati di esempio** (i dati delle schermate di design).
+Al primo avvio chiede la registrazione (nome, cognome, email, conferma di avere almeno 16 anni). Per provarla subito: **Impostazioni → Carica dati di esempio** (i dati delle schermate di design).
 
 **Dal telefono** (stessa rete Wi-Fi del Mac): avvia con `npx next dev -p 3000 -H 0.0.0.0` e apri `http://<indirizzo del Mac>:3000` (l'indirizzo si vede con `ipconfig getifaddr en0`). Senza HTTPS il telefono non offre la posizione GPS né il menu di condivisione: "Salva immagine" funziona comunque.
 
@@ -80,11 +80,14 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 
 - **2.0** – **Sono qui** (globo e mappa, pulsante col mirino): legge la posizione attuale (una volta sola), mostra il puntino blu e propone i luoghi già nel tuo atlante vicini, i posti intorno da OpenStreetMap (Overpass API, gratuita) e "Questo punto"; si può fare subito una foto. Scelto il luogo si apre *Nuova esperienza* già compilata. Sul telefono serve l'app in HTTPS (Vercel)
 
+- **2.0** – **Elimina account** (Impostazioni → Account): si conferma scrivendo ELIMINA/DELETE; cancella le foto dallo spazio `media`, poi la funzione `delete_my_account` del database elimina visite, luoghi solo suoi e l'utente (tutto il resto va a cascata), infine svuota il dispositivo. **Prima di pubblicare esegui `03-database/migrazione-2.0.sql` su Supabase**, altrimenti il pulsante dà errore
+- **2.0** – **Informativa privacy e Termini d'uso** (`/privacy`, `/terms`, testi in `lib/legal.js`, inglese e italiano): leggibili anche prima di registrarsi, link nella registrazione e in fondo alle Impostazioni. **Bozza**: email di contatto già inserita (`CONTACT` in `lib/legal.js`); falla controllare da un professionista
+- **2.0** – **Niente più data di nascita**: in registrazione si conferma solo di avere almeno 16 anni. Conferma ed ora di accettazione dei termini restano nei metadati dell'utente su Supabase (`age_16_confirmed`, `terms_accepted_at`). La migrazione svuota le date già salvate
+
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale
 - Modalità offline completa, mappa pubblica condivisa (fase 4)
 - Registrazione dei percorsi con lo schermo spento: un'app web non può usare il GPS in secondo piano, servirà la versione per App Store / Google Play
-- Pagine dei Termini e dell'Informativa privacy (la casella in registrazione c'è, i testi no)
 - Accesso con Apple/Google (le schermate li prevedono: vanno prima attivati in Supabase → Authentication → Providers)
 - Link pubblico ai traguardi (tabella `shares` pronta nello schema): oggi si condivide l'immagine
 

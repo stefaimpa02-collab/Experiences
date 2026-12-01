@@ -263,7 +263,10 @@
     "categoriesNote": "Add your own",
     "signOut": "Sign out",
     "signOutLocalConfirm": "You're not signed in to a cloud account, so signing out deletes your profile and all your data from this device. Export a backup first if you want to keep them. Sign out?",
-    "signOutLocalNote": "Without a cloud account, signing out deletes the data on this device."
+    "signOutLocalNote": "Without a cloud account, signing out deletes the data on this device.",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "legalUpdated": "Last updated: {date}"
   },
   "account": {
     "title": "Account",
@@ -286,7 +289,15 @@
     "noAccountYet": "No account yet? Create one",
     "haveAccount": "I already have an account",
     "changePassword": "Change password",
-    "unsentConfirm": "Some changes haven't been sent yet (no connection?). If you sign out now they'll be lost. Sign out anyway?"
+    "unsentConfirm": "Some changes haven't been sent yet (no connection?). If you sign out now they'll be lost. Sign out anyway?",
+    "deleteTitle": "Delete account",
+    "deleteIntro": "This permanently deletes your account and everything in it — places, experiences, photos, routes, trips, badges and goals — on every device. It cannot be undone. If you want to keep a copy, export a backup first (Settings → Data).",
+    "deleteType": "Type {word} to confirm",
+    "deleteWord": "DELETE",
+    "deleteButton": "Delete forever",
+    "deleting": "Deleting…",
+    "deleted": "Your account and all your data have been deleted.",
+    "deleteOffline": "You need an internet connection to delete your account."
   },
   "catMgmt": {
     "title": "Categories",
@@ -341,10 +352,8 @@
     "loginIntro": "Log in with your email and password.",
     "firstName": "First name",
     "lastName": "Last name",
-    "birthDate": "Date of birth",
-    "birthNote": "Never shown to anyone.",
     "email": "Email",
-    "acceptTerms": "I accept the Terms and the Privacy policy",
+    "acceptTerms": "I accept the Terms of use and have read the Privacy policy",
     "create": "Create account",
     "haveAccount": "Already have an account?",
     "noAccount": "New here?",
@@ -380,7 +389,10 @@
     "savePassword": "Save password",
     "pwChanged": "Password updated",
     "resetExpired": "This link has expired or was already used. Ask for a new one from the log-in screen.",
-    "createdBy": "created by"
+    "createdBy": "created by",
+    "ageConfirm": "I am at least 16 years old",
+    "readTerms": "Terms of use",
+    "readPrivacy": "Privacy policy"
   },
   "share": {
     "title": "Share achievement",

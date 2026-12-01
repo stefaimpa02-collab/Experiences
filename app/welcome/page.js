@@ -1,18 +1,17 @@
 "use client";
 // Registrazione e accesso.
-// Dalla 1.3 l'account ha una password: ci si registra una volta (nome, cognome, data di nascita,
-// email e password) e poi si rientra con email e password, anche da un altro dispositivo.
+// Dalla 1.3 l'account ha una password: ci si registra una volta (nome, cognome, email e password;
+// dalla 2.0 niente data di nascita, solo la conferma di avere almeno 16 anni) e poi si rientra con email e password, anche da un altro dispositivo.
 // Tutto quello che si inserisce resta nell'account (Supabase) e torna a ogni accesso.
 // Senza Supabase collegato il profilo resta solo su questo dispositivo, come prima.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Logo from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 import { profileComplete, profileFields, updateSettings, useSettings } from "@/lib/settings";
 import { saveProfile, sendPasswordReset, signInWithEmail, signInWithPassword, signUpWithPassword, useSync } from "@/lib/sync";
-import { localDay } from "@/lib/dates";
 
-const today = () => localDay();
 const MIN_PW = 8;
 const validEmail = (e) => /\S+@\S+\.\S+/.test(e);
 
@@ -34,8 +33,9 @@ export default function Welcome() {
   const s = useSettings();
   const sync = useSync();
   const [mode, setMode] = useState("signup"); // signup | login | forgot
-  const [f, setF] = useState({ firstName: "", lastName: "", birthDate: "", email: "", password: "", password2: "" });
+  const [f, setF] = useState({ firstName: "", lastName: "", email: "", password: "", password2: "" });
   const [terms, setTerms] = useState(false);
+  const [adult, setAdult] = useState(false); // almeno 16 anni (età del consenso digitale più alta nell'UE)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(""); // messaggio dopo l'invio (conferma email, link, reset)
@@ -58,7 +58,6 @@ export default function Welcome() {
       ...cur,
       firstName: cur.firstName || s.firstName || (s.name || "").split(" ")[0] || "",
       lastName: cur.lastName || s.lastName || (s.name || "").split(" ").slice(1).join(" ") || "",
-      birthDate: cur.birthDate || s.birthDate || "",
       email: cur.email || s.email || "",
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,21 +70,22 @@ export default function Welcome() {
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const go = (m) => { setMode(m); setError(""); setNotice(""); };
-  const validBirth = f.birthDate && f.birthDate >= "1900-01-01" && f.birthDate <= today();
   const pwOk = !sync.configured || (f.password.length >= MIN_PW && f.password === f.password2);
-  const canSignup = f.firstName.trim() && f.lastName.trim() && validBirth && validEmail(f.email) && terms && pwOk;
+  const canSignup = f.firstName.trim() && f.lastName.trim() && adult && validEmail(f.email) && terms && pwOk;
 
   const signup = async (e) => {
     e.preventDefault();
     if (!canSignup) return;
     setBusy(true);
     setError("");
-    const next = { firstName: f.firstName.trim(), lastName: f.lastName.trim(), birthDate: f.birthDate, email: f.email.trim().toLowerCase() };
+    const next = { firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim().toLowerCase() };
+    const acceptedAt = new Date().toISOString();
     const name = `${next.firstName} ${next.lastName}`;
     let needsConfirm = false;
     if (sync.configured && !sync.user) {
       try {
-        ({ needsConfirm } = await signUpWithPassword(next.email, f.password, { ...profileFields(next), language: lang }));
+        // conferma dell'età e accettazione dei termini restano nei metadati dell'utente (prova del consenso)
+        ({ needsConfirm } = await signUpWithPassword(next.email, f.password, { ...profileFields(next), language: lang, age_16_confirmed: true, terms_accepted_at: acceptedAt }));
       } catch (err) {
         setError(authError(err, t));
         setBusy(false);
@@ -93,7 +93,7 @@ export default function Welcome() {
       }
     }
     setBusy(false);
-    updateSettings({ ...next, name, registered: true, termsAcceptedAt: new Date().toISOString() });
+    updateSettings({ ...next, name, registered: true, termsAcceptedAt: acceptedAt, ageConfirmed: true });
     if (sync.user) saveProfile(profileFields(next));
     if (needsConfirm) setNotice(t("auth.confirmSent", { email: next.email }));
     else router.replace("/");
@@ -174,13 +174,6 @@ export default function Welcome() {
               <input className="input" required autoComplete="family-name" maxLength={80} value={f.lastName} onChange={set("lastName")} />
             </label>
           </div>
-          <div className="field">
-            <label className="field">
-              <span className="label">{t("auth.birthDate")}</span>
-              <input className="input" type="date" required autoComplete="bday" min="1900-01-01" max={today()} value={f.birthDate} onChange={set("birthDate")} aria-describedby="dob-note" />
-            </label>
-            <span id="dob-note" className="tiny muted">{t("auth.birthNote")}</span>
-          </div>
           <label className="field">
             <span className="label">{t("auth.email")}</span>
             <input className="input" type="email" required autoComplete="email" inputMode="email" placeholder="name@email.com" value={f.email} onChange={set("email")} />
@@ -196,9 +189,17 @@ export default function Welcome() {
             </>
           )}
           <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
+            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "#3DD6C4" }} />
+            <span>{t("auth.ageConfirm")}</span>
+          </label>
+          <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "#3DD6C4" }} />
             <span>{t("auth.acceptTerms")}</span>
           </label>
+          <p className="tiny" style={{ margin: "0 0 0 30px" }}>
+            <Link href="/terms" target="_blank" className="link-btn">{t("auth.readTerms")}</Link>{" · "}
+            <Link href="/privacy" target="_blank" className="link-btn">{t("auth.readPrivacy")}</Link>
+          </p>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
           <button className="btn btn-primary btn-lg" disabled={!canSignup || busy}>{busy ? t("visit.saving") : t("auth.create")}</button>
           {!sync.configured && <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{t("auth.localOnly")}</span>}

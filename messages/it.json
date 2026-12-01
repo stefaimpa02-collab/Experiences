@@ -263,7 +263,10 @@
     "categoriesNote": "Aggiungi le tue",
     "signOut": "Esci dall'account",
     "signOutLocalConfirm": "Non sei collegato a un account nel cloud: uscendo cancelli il profilo e tutti i dati da questo dispositivo. Se vuoi tenerli, esporta prima un backup. Uscire?",
-    "signOutLocalNote": "Senza account nel cloud, uscendo si cancellano i dati di questo dispositivo."
+    "signOutLocalNote": "Senza account nel cloud, uscendo si cancellano i dati di questo dispositivo.",
+    "privacy": "Informativa privacy",
+    "terms": "Termini d'uso",
+    "legalUpdated": "Ultimo aggiornamento: {date}"
   },
   "account": {
     "title": "Account",
@@ -286,7 +289,15 @@
     "noAccountYet": "Non hai un account? Crealo",
     "haveAccount": "Ho già un account",
     "changePassword": "Cambia password",
-    "unsentConfirm": "Alcune modifiche non sono ancora state inviate (manca la connessione?). Se esci ora andranno perse. Uscire comunque?"
+    "unsentConfirm": "Alcune modifiche non sono ancora state inviate (manca la connessione?). Se esci ora andranno perse. Uscire comunque?",
+    "deleteTitle": "Elimina account",
+    "deleteIntro": "Elimina per sempre l'account e tutto quello che contiene — luoghi, esperienze, foto, percorsi, viaggi, badge e obiettivi — su tutti i dispositivi. Non si può annullare. Se vuoi tenerne una copia, esporta prima un backup (Impostazioni → Dati).",
+    "deleteType": "Scrivi {word} per confermare",
+    "deleteWord": "ELIMINA",
+    "deleteButton": "Elimina per sempre",
+    "deleting": "Eliminazione…",
+    "deleted": "L'account e tutti i tuoi dati sono stati eliminati.",
+    "deleteOffline": "Serve una connessione a Internet per eliminare l'account."
   },
   "catMgmt": {
     "title": "Categorie",
@@ -341,10 +352,8 @@
     "loginIntro": "Entra con la tua email e la password.",
     "firstName": "Nome",
     "lastName": "Cognome",
-    "birthDate": "Data di nascita",
-    "birthNote": "Non viene mai mostrata a nessuno.",
     "email": "Email",
-    "acceptTerms": "Accetto i Termini e l'Informativa privacy",
+    "acceptTerms": "Accetto i Termini d'uso e ho letto l'Informativa privacy",
     "create": "Crea account",
     "haveAccount": "Hai già un account?",
     "noAccount": "Sei nuovo?",
@@ -380,7 +389,10 @@
     "savePassword": "Salva password",
     "pwChanged": "Password aggiornata",
     "resetExpired": "Questo link è scaduto o è già stato usato. Chiedine uno nuovo dalla schermata di accesso.",
-    "createdBy": "creata da"
+    "createdBy": "creata da",
+    "ageConfirm": "Ho almeno 16 anni",
+    "readTerms": "Termini d'uso",
+    "readPrivacy": "Informativa privacy"
   },
   "share": {
     "title": "Condividi traguardo",

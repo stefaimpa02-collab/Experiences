@@ -44,7 +44,7 @@ export default function Settings() {
     router.replace("/welcome");
   };
 
-  // nome, cognome e data di nascita: sul dispositivo e nel profilo cloud (l'email cambia solo con un nuovo accesso)
+  // nome e cognome: sul dispositivo e nel profilo cloud (l'email cambia solo con un nuovo accesso)
   const editProfile = (patch) => {
     const next = { ...s, ...patch };
     updateSettings({ ...patch, name: [next.firstName, next.lastName].filter(Boolean).join(" ") });
@@ -94,11 +94,6 @@ export default function Settings() {
             <input className="input" style={{ height: 40 }} autoComplete="family-name" value={s.lastName} onChange={(e) => editProfile({ lastName: e.target.value })} />
           </label>
         </div>
-        <label className="field">
-          <span className="tiny muted">{t("auth.birthDate")}</span>
-          <input className="input" style={{ height: 40 }} type="date" min="1900-01-01" max={localDay()} value={s.birthDate} onChange={(e) => e.target.value && editProfile({ birthDate: e.target.value })} />
-          <span className="tiny muted">{t("auth.birthNote")}</span>
-        </label>
       </section>
 
       <AccountCard />
@@ -157,6 +152,10 @@ export default function Settings() {
         <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{sync.user ? t("account.signOutNote") : t("settings.signOutLocalNote")}</span>
       </section>
 
+      <p className="small" style={{ margin: 0, textAlign: "center" }}>
+        <Link href="/privacy" className="link-btn">{t("settings.privacy")}</Link>{" · "}
+        <Link href="/terms" className="link-btn">{t("settings.terms")}</Link>
+      </p>
       <p className="signature">Experiences 2.0 · <em>S.I.</em></p>
     </main>
   );

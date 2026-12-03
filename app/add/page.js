@@ -126,6 +126,7 @@ function AddVisit() {
 
   const save = async () => {
     if (!place || !place.name_en?.trim()) { setError(t("visit.pickPlace")); return; }
+    const day = date || today(); // campo data svuotato: oggi (nel database la data è obbligatoria)
     setSaving(true);
     try {
       // il luogo esiste una volta sola: riusa quello già salvato se c'è
@@ -143,11 +144,11 @@ function AddVisit() {
       let trip_id = tripId || null;
       if (tripId === "__new" && newTrip.trim()) {
         trip_id = uid();
-        await put("trips", { id: trip_id, name: newTrip.trim(), start_date: date, end_date: date });
+        await put("trips", { id: trip_id, name: newTrip.trim(), start_date: day, end_date: day });
       } else if (tripId === "__new") trip_id = null;
 
       const visit = {
-        id: uid(), place_id: record.id, trip_id, visited_on: date, rating: rating || null,
+        id: uid(), place_id: record.id, trip_id, visited_on: day, rating: rating || null,
         notes: notes.trim(), price: price ? Number(price) : null, with_whom: withWhom.trim(),
         details: Object.fromEntries(Object.entries(details).filter(([, v]) => v?.trim())), created_at: now(),
       };

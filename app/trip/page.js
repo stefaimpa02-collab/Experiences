@@ -84,6 +84,7 @@ function StepEditor({ trip, steps, onClose }) {
 
   const save = async () => {
     if (!place) return;
+    const day = date || localDay(); // campo data svuotato: oggi (nel database la data è obbligatoria)
     setSaving(true);
     const st = stepType(type);
     let saved = place.id ? data.places.find((p) => p.id === place.id) : place.external_id ? data.places.find((p) => p.external_id === place.external_id) : null;
@@ -91,12 +92,12 @@ function StepEditor({ trip, steps, onClose }) {
     if (!saved) await put("places", record);
     const order = steps.reduce((m, s) => Math.max(m, s.details?.order || 0), 0) + 1;
     await put("visits", {
-      id: uid(), place_id: record.id, trip_id: trip.id, visited_on: date, rating: null, notes: note.trim(), price: null, with_whom: "",
+      id: uid(), place_id: record.id, trip_id: trip.id, visited_on: day, rating: null, notes: note.trim(), price: null, with_whom: "",
       details: { step: type, ...(time ? { time } : {}), order }, created_at: now(),
     });
     // il viaggio copre le date di tutte le tappe
-    const start = !trip.start_date || date < trip.start_date ? date : trip.start_date;
-    const end = !trip.end_date || date > trip.end_date ? date : trip.end_date;
+    const start = !trip.start_date || day < trip.start_date ? day : trip.start_date;
+    const end = !trip.end_date || day > trip.end_date ? day : trip.end_date;
     if (start !== trip.start_date || end !== trip.end_date) await put("trips", { ...trip, start_date: start, end_date: end });
     const fresh = await syncBadges(await loadCountries());
     if (settings.badgeNotifications) fresh.forEach((k) => toast(t("badges.unlockedToast", { name: badgeLabel(k, t) }), "badge"));

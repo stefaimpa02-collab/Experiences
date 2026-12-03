@@ -487,7 +487,18 @@
     "countriesN": "{n} countries",
     "text": "My travel map – {period} – on Experiences",
     "savedToShare": "Image saved: add it from your photos in the app you want",
-    "open": "Share my map"
+    "open": "Share my map",
+    "region": "Map",
+    "regions": {
+      "world": "World",
+      "europe": "Europe",
+      "asia": "Asia",
+      "africa": "Africa",
+      "namerica": "North America",
+      "samerica": "South America",
+      "oceania": "Oceania"
+    },
+    "achievements": "Milestones"
   },
   "plan": {
     "title": "Route by points",
@@ -521,5 +532,42 @@
     "opening": "Opening…",
     "denied": "Location access is off. Allow it in your browser or phone settings.",
     "unavailable": "Couldn't find your position. Try again outdoors."
+  },
+  "itinerary": {
+    "newTrip": "New multi-stop trip",
+    "intro": "Create the trip, then add the stops in order: departure, flights or trains, arrival, cities, museums, restaurants… Each with a place and a date.",
+    "namePh": "E.g. Weekend in London",
+    "createAndAdd": "Create and add the first stop",
+    "addStep": "Add stop",
+    "stepType": "Type of stop",
+    "to": "To",
+    "toPh": "Where you arrive (airport, station, port, city)",
+    "time": "Time",
+    "note": "Note",
+    "notePh": "Optional",
+    "notePhTransport": "E.g. flight FR1234, seat 12A",
+    "saveStep": "Save stop",
+    "added": "Stop added",
+    "notFound": "Trip not found",
+    "mapLabel": "Trip map",
+    "stepsN": "{n} stops",
+    "empty": "No stops yet: start with the departure.",
+    "deleteStep": "Delete stop",
+    "confirmDelete": "Delete this stop?",
+    "open": "Open itinerary",
+    "category": "Trip",
+    "types": {
+      "depart": "Departure from",
+      "flight": "Flight",
+      "train": "Train",
+      "car": "Car",
+      "ship": "Ship",
+      "arrive": "Arrival in",
+      "city": "City visit",
+      "museum": "Museum",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "experience": "Experience"
+    }
   }
 }

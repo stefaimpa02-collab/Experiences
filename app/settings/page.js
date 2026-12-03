@@ -78,7 +78,7 @@ export default function Settings() {
 
       <section className="card col gap-10">
         <div className="row gap-12">
-          <span className="medal" style={{ width: 52, height: 52, background: "#12363A", color: "var(--accent)", fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 20 }}>{(s.firstName || s.name || "E").slice(0, 1).toUpperCase()}</span>
+          <span className="medal" style={{ width: 52, height: 52, background: "var(--accent-soft)", color: "var(--accent)", fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 20 }}>{(s.firstName || s.name || "E").slice(0, 1).toUpperCase()}</span>
           <span className="col flex1 min0">
             <span className="ellipsis" style={{ fontWeight: 600 }}>{[s.firstName, s.lastName].filter(Boolean).join(" ") || s.name}</span>
             <span className="tiny muted ellipsis">{s.email}</span>
@@ -103,7 +103,7 @@ export default function Settings() {
         <div className="list-card">
           {[["en", "English"], ["it", "Italiano"]].map(([code, label]) => (
             <label key={code} className="list-row" style={{ minHeight: 56, cursor: "pointer" }}>
-              <input type="radio" name="lang" checked={lang === code} onChange={() => setLang(code)} style={{ width: 20, height: 20, accentColor: "#3DD6C4", margin: 0 }} />
+              <input type="radio" name="lang" checked={lang === code} onChange={() => setLang(code)} style={{ width: 20, height: 20, accentColor: "var(--accent)", margin: 0 }} />
               <span className="flex1 col"><span style={{ fontWeight: 600 }}>{label}</span>{code === "en" && <span className="tiny muted">{t("settings.default")}</span>}</span>
               <span className="tiny muted" style={{ fontWeight: 600 }}>{code.toUpperCase()}</span>
             </label>
@@ -156,7 +156,7 @@ export default function Settings() {
         <Link href="/privacy" className="link-btn">{t("settings.privacy")}</Link>{" · "}
         <Link href="/terms" className="link-btn">{t("settings.terms")}</Link>
       </p>
-      <p className="signature">Experiences 2.0 · <em>S.I.</em></p>
+      <p className="signature">Experiences 2.1 · <em>S.I.</em></p>
     </main>
   );
 }

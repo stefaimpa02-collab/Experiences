@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Progetti/App/Experiences_2.0/04-app
+cd ~/Progetti/App/Experiences_2.1/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -83,6 +83,12 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **2.0** – **Elimina account** (Impostazioni → Account): si conferma scrivendo ELIMINA/DELETE; cancella le foto dallo spazio `media`, poi la funzione `delete_my_account` del database elimina visite, luoghi solo suoi e l'utente (tutto il resto va a cascata), infine svuota il dispositivo. **Prima di pubblicare esegui `03-database/migrazione-2.0.sql` su Supabase**, altrimenti il pulsante dà errore
 - **2.0** – **Informativa privacy e Termini d'uso** (`/privacy`, `/terms`, testi in `lib/legal.js`, inglese e italiano): leggibili anche prima di registrarsi, link nella registrazione e in fondo alle Impostazioni. **Bozza**: email di contatto già inserita (`CONTACT` in `lib/legal.js`); falla controllare da un professionista
 - **2.0** – **Niente più data di nascita**: in registrazione si conferma solo di avere almeno 16 anni. Conferma ed ora di accettazione dei termini restano nei metadati dell'utente su Supabase (`age_16_confirmed`, `terms_accepted_at`). La migrazione svuota le date già salvate
+- **2.1** – **Nuovo design (arancio, cartella `Prove design/01`)**: accento `#F2A65A`, pulsanti e + con sfumatura `#FFB873→#E08A3C`, testo sull'arancio `#2B1707`; turchese `#3DD6C4` solo per "sei qui", partenza e stadi; ristoranti `#FF7E6B`. Arancio anche per paesi visitati sul globo, gruppi di pin, chip e selettori attivi, primo contatore della home, anello dell'avatar, cartoline da condividere
+- **2.1** – **Parte alta dello schermo cliccabile sul telefono**: con l'app installata la barra di stato è trasparente (`viewport-fit=cover`), quindi tutto in alto ora rispetta `safe-area-inset-top` (variabile CSS `--safe-t`): schermate, mappa, avvisi, finestre, percorso. Tasti tondi almeno 44×44 px
+- **2.1** – **Globo**: "Condividi la mia mappa" è solo l'icona (con etichetta per lettori di schermo)
+- **2.1** – **Condividi la mia mappa per continente**: Mondo, Europa, Asia, Africa, Nord America, Sud America, Oceania (`lib/continents.js`, per codice del paese). La cartolina inquadra il continente e gli elenchi mostrano solo i suoi luoghi e percorsi
+- **2.1** – **Traguardi nella cartolina**: nuova sezione con i badge ottenuti nel periodo e gli obiettivi raggiunti
+- **2.1** – **Viaggio a tappe** (`/trip`, `lib/itinerary.js`): da *Nuova esperienza* → chip **Viaggio** (o da Viaggi). Si crea il viaggio e si aggiungono le tappe: Partenza da, Volo, Treno, Auto, Nave, Arrivo a, Visita città, Museo, Ristorante, Hotel, Esperienza; ognuna con luogo, data, ora e nota. Cronologia per giorno, mappa del viaggio con le tratte e km; le tratte compaiono anche sul globo, i km dei voli entrano nelle statistiche. Ogni tappa è una visita normale (`details.step`, `time`, `order`): nessuna modifica al database
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

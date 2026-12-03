@@ -9,6 +9,7 @@ import { deleteTrip, put, uid, useData } from "@/lib/db";
 import { catColor, catIcon } from "@/lib/categories";
 import { routeColor, routeIcon } from "@/lib/routes";
 import { localDay } from "@/lib/dates";
+import { sortSteps } from "@/lib/itinerary";
 
 function VisitRow({ v, place }) {
   const { lang, fmtDate } = useI18n();
@@ -37,7 +38,7 @@ export default function Trips() {
   const trips = useMemo(() => {
     return [...data.trips]
       .map((tr) => {
-        const vs = data.visits.filter((v) => v.trip_id === tr.id).sort((a, b) => a.visited_on.localeCompare(b.visited_on));
+        const vs = sortSteps(data.visits.filter((v) => v.trip_id === tr.id)); // data, ora, ordine delle tappe
         const rs = data.routes.filter((r) => r.trip_id === tr.id);
         const start = tr.start_date || vs[0]?.visited_on || "";
         const end = tr.end_date || vs[vs.length - 1]?.visited_on || start;
@@ -68,7 +69,10 @@ export default function Trips() {
       <main className="screen">
         <header className="row between">
           <h1>{t("trips.title")}</h1>
-          <button className="btn btn-ghost btn-small" onClick={() => setAdding(true)}><Icon name="plus" size={16} />{t("trips.new")}</button>
+          <div className="row gap-8">
+            <Link href="/trip?new=1" className="btn btn-primary btn-small"><Icon name="suitcase" size={16} />{t("itinerary.category")}</Link>
+            <button className="btn btn-ghost btn-small" onClick={() => setAdding(true)}><Icon name="plus" size={16} />{t("trips.new")}</button>
+          </div>
         </header>
 
         <Link href="/routes" className="card row gap-12" style={{ color: "var(--text)" }}>
@@ -86,7 +90,7 @@ export default function Trips() {
           <section key={tr.id} className="col gap-8">
             <div className="row between gap-8">
               <div className="col gap-4 min0">
-                <h2 className="ellipsis">{tr.name}</h2>
+                <Link href={`/trip?id=${tr.id}`} style={{ color: "var(--text)" }}><h2 className="ellipsis">{tr.name} <Icon name="chevron" size={14} /></h2></Link>
                 <span className="muted small">
                   {tr.start && fmtDate(tr.start)}{tr.end && tr.end !== tr.start ? ` – ${fmtDate(tr.end)}` : ""}
                   {tr.start > today && <span className="tag" style={{ marginLeft: 8, color: "var(--accent)" }}>{t("trips.upcoming")}</span>}
@@ -94,7 +98,7 @@ export default function Trips() {
               </div>
               <div className="row gap-4">
                 {tr.visits[0] && <Link href={`/map?place=${tr.visits[0].place_id}`} className="icon-btn" aria-label={t("trips.seeOnMap")} style={{ color: "var(--accent)" }}><Icon name="map" size={20} /></Link>}
-                <Link href={`/add?trip=${tr.id}`} className="icon-btn" aria-label={t("nav.add")} style={{ color: "var(--text)" }}><Icon name="plus" size={20} /></Link>
+                <Link href={tr.visits.some((v) => v.details?.step) ? `/trip?id=${tr.id}&step=1` : `/add?trip=${tr.id}`} className="icon-btn" aria-label={t("nav.add")} style={{ color: "var(--text)" }}><Icon name="plus" size={20} /></Link>
                 <button className="icon-btn" aria-label={t("trips.delete")} style={{ color: "var(--text-2)" }} onClick={() => confirm(t("trips.confirmDelete")) && deleteTrip(tr.id)}><Icon name="trash" size={18} /></button>
               </div>
             </div>

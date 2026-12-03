@@ -59,7 +59,7 @@ export default function ResetPassword() {
             <input className="input" type={show ? "text" : "password"} required minLength={MIN_PW} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
           </label>
           <span className="tiny" style={{ color: pw2 && pw !== pw2 ? "var(--danger)" : "var(--text-2)" }}>{pw2 && pw !== pw2 ? t("auth.pwMismatch") : t("auth.pwRule", { n: MIN_PW })}</span>
-          <label className="row gap-8 tiny muted"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} style={{ accentColor: "#3DD6C4" }} />{t("auth.showPassword")}</label>
+          <label className="row gap-8 tiny muted"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} style={{ accentColor: "var(--accent)" }} />{t("auth.showPassword")}</label>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
           <button className="btn btn-primary btn-lg" disabled={!ok || busy}>{t("auth.savePassword")}</button>
         </form>

@@ -49,7 +49,7 @@ export default function Stats() {
         <div className="card row gap-16">
           <svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label={t("stats.countriesOf", { n }) + `, ${pct}%`}>
             <circle cx="36" cy="36" r="30" fill="none" stroke="#22344D" strokeWidth="8" />
-            <circle cx="36" cy="36" r="30" fill="none" stroke="#3DD6C4" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${Math.max(n ? 2 : 0, (C * n) / 195)} ${C}`} transform="rotate(-90 36 36)" />
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#F2A65A" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${Math.max(n ? 2 : 0, (C * n) / 195)} ${C}`} transform="rotate(-90 36 36)" />
             <text x="36" y="41" textAnchor="middle" fill="#F4F1E8" fontFamily="var(--font-head)" fontSize="15" fontWeight="700">{pct}%</text>
           </svg>
           <div className="col gap-4">

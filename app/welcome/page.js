@@ -185,15 +185,15 @@ export default function Welcome() {
               <span id="pw-note" className="tiny" style={{ color: f.password2 && f.password !== f.password2 ? "var(--danger)" : "var(--text-2)" }}>
                 {f.password2 && f.password !== f.password2 ? t("auth.pwMismatch") : t("auth.pwRule", { n: MIN_PW })}
               </span>
-              <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "#3DD6C4" }} />{t("auth.showPassword")}</label>
+              <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "var(--accent)" }} />{t("auth.showPassword")}</label>
             </>
           )}
           <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
-            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "#3DD6C4" }} />
+            <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "var(--accent)" }} />
             <span>{t("auth.ageConfirm")}</span>
           </label>
           <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
-            <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "#3DD6C4" }} />
+            <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "var(--accent)" }} />
             <span>{t("auth.acceptTerms")}</span>
           </label>
           <p className="tiny" style={{ margin: "0 0 0 30px" }}>
@@ -212,7 +212,7 @@ export default function Welcome() {
           </label>
           {pwInput("password", t("auth.password"), "current-password")}
           <div className="row between">
-            <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "#3DD6C4" }} />{t("auth.showPassword")}</label>
+            <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "var(--accent)" }} />{t("auth.showPassword")}</label>
             <button type="button" className="link-btn" onClick={() => go("forgot")}>{t("auth.forgot")}</button>
           </div>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}

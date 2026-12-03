@@ -97,7 +97,7 @@ function MapScreen() {
         <div className="map-controls">
           <button aria-label={t("map.zoomIn")} onClick={() => mapRef.current?.zoomIn()}>+</button>
           <button aria-label={t("map.zoomOut")} onClick={() => mapRef.current?.zoomOut()}>−</button>
-          <button aria-label={t("here.button")} onClick={locate} style={{ color: "#7FB0FF" }}><Icon name="locate" size={18} /></button>
+          <button aria-label={t("here.button")} onClick={locate} style={{ color: "var(--accent-2)" }}><Icon name="locate" size={18} /></button>
         </div>
         <div className="map-overlay-bottom">
           {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place && <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />}

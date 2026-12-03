@@ -118,9 +118,9 @@ function RouteScreen() {
 
   return (
     <main className="screen no-nav" style={{ paddingTop: 0 }}>
-      <div style={{ position: "relative", height: 300, margin: "0 -20px", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ position: "relative", height: "calc(300px + var(--safe-t))", margin: "0 -20px", borderBottom: "1px solid var(--border)" }}>
         <MapView ref={mapRef} tracks={[route]} waypoints={route.waypoints || []} initial={{ center: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2], zoom: 9 }} ariaLabel={route.name} />
-        <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", justifyContent: "space-between", zIndex: 5 }}>
+        <div style={{ position: "absolute", top: "calc(16px + var(--safe-t))", left: 16, right: 16, display: "flex", justifyContent: "space-between", zIndex: 5 }}>
           <Link href="/routes" className="icon-btn boxed" aria-label={t("routes.title")} style={{ color: "var(--text)" }}><Icon name="back" size={20} /></Link>
           <button className="icon-btn boxed" aria-label={t("routes.export")} onClick={exportGpx} style={{ color: "var(--text)" }}><Icon name="download" size={18} /></button>
         </div>

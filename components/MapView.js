@@ -103,8 +103,8 @@ const MapView = forwardRef(function MapView(
 
       map.on("load", () => {
         map.addSource("countries", { type: "geojson", data: EMPTY });
-        map.addLayer({ id: "countries-fill", type: "fill", source: "countries", paint: { "fill-color": "#3DD6C4", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.38, 5, 0.15, 8, 0] } });
-        map.addLayer({ id: "countries-line", type: "line", source: "countries", paint: { "line-color": "#3DD6C4", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 0] } });
+        map.addLayer({ id: "countries-fill", type: "fill", source: "countries", paint: { "fill-color": "#F2A65A", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.38, 5, 0.15, 8, 0] } });
+        map.addLayer({ id: "countries-line", type: "line", source: "countries", paint: { "line-color": "#F2A65A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 0] } });
 
         map.addSource("routes", { type: "geojson", data: EMPTY });
         map.addLayer({ id: "routes", type: "line", source: "routes", paint: { "line-color": "#7AA7FF", "line-width": 1.6, "line-dasharray": [2, 2] } });
@@ -120,7 +120,7 @@ const MapView = forwardRef(function MapView(
         map.addSource("places", { type: "geojson", data: EMPTY, cluster: true, clusterRadius: 44, clusterMaxZoom: 13 });
         map.addLayer({
           id: "clusters", type: "circle", source: "places", filter: ["has", "point_count"],
-          paint: { "circle-color": "#15233A", "circle-stroke-color": "#3DD6C4", "circle-stroke-width": 2, "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24] },
+          paint: { "circle-color": "#15233A", "circle-stroke-color": "#F2A65A", "circle-stroke-width": 2, "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24] },
         });
         map.addLayer({
           id: "cluster-count", type: "symbol", source: "places", filter: ["has", "point_count"],
@@ -198,7 +198,7 @@ const MapView = forwardRef(function MapView(
     const set = () => {
       const lib2 = libRef.current;
       if (!lib2 || !mapRef.current) return;
-      if (!markerRef.current) markerRef.current = new lib2.Marker({ color: "#3DD6C4" });
+      if (!markerRef.current) markerRef.current = new lib2.Marker({ color: "#F2A65A" });
       markerRef.current.setLngLat([pickMarker.lng, pickMarker.lat]).addTo(mapRef.current);
     };
     if (lib && map) set();

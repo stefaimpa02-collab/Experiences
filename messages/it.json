@@ -487,7 +487,18 @@
     "countriesN": "{n} paesi",
     "text": "La mia mappa dei viaggi – {period} – su Experiences",
     "savedToShare": "Immagine salvata: aggiungila dalle foto nell'app che vuoi",
-    "open": "Condividi la mia mappa"
+    "open": "Condividi la mia mappa",
+    "region": "Mappa",
+    "regions": {
+      "world": "Mondo",
+      "europe": "Europa",
+      "asia": "Asia",
+      "africa": "Africa",
+      "namerica": "Nord America",
+      "samerica": "Sud America",
+      "oceania": "Oceania"
+    },
+    "achievements": "Traguardi"
   },
   "plan": {
     "title": "Percorso a tappe",
@@ -521,5 +532,42 @@
     "opening": "Apro…",
     "denied": "L'accesso alla posizione è disattivato. Attivalo nelle impostazioni del browser o del telefono.",
     "unavailable": "Non riesco a trovare la tua posizione. Riprova all'aperto."
+  },
+  "itinerary": {
+    "newTrip": "Nuovo viaggio a tappe",
+    "intro": "Crea il viaggio, poi aggiungi le tappe in ordine: partenza, voli o treni, arrivo, città, musei, ristoranti… Ognuna con luogo e data.",
+    "namePh": "Es. Weekend a Londra",
+    "createAndAdd": "Crea e aggiungi la prima tappa",
+    "addStep": "Aggiungi tappa",
+    "stepType": "Tipo di tappa",
+    "to": "Verso",
+    "toPh": "Dove arrivi (aeroporto, stazione, porto, città)",
+    "time": "Ora",
+    "note": "Nota",
+    "notePh": "Facoltativa",
+    "notePhTransport": "Es. volo FR1234, posto 12A",
+    "saveStep": "Salva tappa",
+    "added": "Tappa aggiunta",
+    "notFound": "Viaggio non trovato",
+    "mapLabel": "Mappa del viaggio",
+    "stepsN": "{n} tappe",
+    "empty": "Ancora nessuna tappa: inizia dalla partenza.",
+    "deleteStep": "Elimina tappa",
+    "confirmDelete": "Eliminare questa tappa?",
+    "open": "Apri itinerario",
+    "category": "Viaggio",
+    "types": {
+      "depart": "Partenza da",
+      "flight": "Volo",
+      "train": "Treno",
+      "car": "Auto",
+      "ship": "Nave",
+      "arrive": "Arrivo a",
+      "city": "Visita città",
+      "museum": "Museo",
+      "restaurant": "Ristorante",
+      "hotel": "Hotel",
+      "experience": "Esperienza"
+    }
   }
 }

@@ -178,7 +178,7 @@ function AddVisit() {
         <span className="label">{t("visit.place")}</span>
         {place ? (
           <div className="row gap-10" style={{ padding: "10px 12px", borderRadius: 14, background: "var(--surface)", border: "1px solid var(--accent)" }}>
-            <span className="cat-icon" style={{ background: "#12363A", color }}><Icon name={catIcon(category)} size={18} /></span>
+            <span className="cat-icon" style={{ background: "var(--accent-soft)", color }}><Icon name={catIcon(category)} size={18} /></span>
             {place.id ? (
               <span className="flex1 min0 col">
                 <span className="ellipsis" style={{ fontWeight: 600 }}>{placeName(place, lang)}</span>
@@ -204,7 +204,7 @@ function AddVisit() {
               <div className="results">
                 {own.map((p) => (
                   <button key={p.id} className="result" onClick={() => choose(p)}>
-                    <span className="cat-icon" style={{ background: "#12363A", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
+                    <span className="cat-icon" style={{ background: "var(--accent-soft)", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
                     <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{placeName(p, lang)}</span><span className="muted tiny">{t("visit.yourPlace")}</span></span>
                   </button>
                 ))}
@@ -236,6 +236,9 @@ function AddVisit() {
       <fieldset>
         <legend className="label">{t("visit.category")}</legend>
         <div className="chips wrap">
+          {!wishMode && (
+            <button type="button" className="chip trip" onClick={() => router.push("/trip?new=1")}><Icon name="suitcase" size={14} />{t("itinerary.category")}</button>
+          )}
           {allCategories(data.categories).map((c) => (
             <button key={c} type="button" className="chip accent" aria-pressed={category === c} onClick={() => setCategory(c)}>{catLabel(c, t)}</button>
           ))}

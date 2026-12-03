@@ -58,7 +58,7 @@ function Lists() {
     const out = {
       countries: [...countries.values()].map((x) => ({
         key: x.key, count: x.places, last: x.last, name: countryLabel(x.c, lang),
-        code: x.c.code || "··", color: "#3DD6C4",
+        code: x.c.code || "··", color: "#F2A65A",
         sub: [t(x.cities.size === 1 ? "lists.oneCity" : "lists.cities", { n: x.cities.size }), lastLabel(x.last)].filter(Boolean).join(" · "),
         onClick: () => { setFilter({ kind: "country", key: x.key, label: countryLabel(x.c, lang) }); setTab("places"); },
       })),

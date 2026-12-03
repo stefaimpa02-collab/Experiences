@@ -108,7 +108,7 @@ export default function HereSheet({ here, onClose }) {
           );
         })}
         <button className="here-item" disabled={busy} onClick={pickPoint}>
-          <span className="cat-icon" style={{ background: "#12233A", color: "#4C8DFF" }}><Icon name="locate" size={18} /></span>
+          <span className="cat-icon" style={{ background: "#12233A", color: "var(--accent-2)" }}><Icon name="locate" size={18} /></span>
           <span className="col flex1 min0">
             <span style={{ fontWeight: 600 }}>{t("here.thisPoint")}</span>
             <span className="tiny muted">{t("here.thisPointNote")}</span>

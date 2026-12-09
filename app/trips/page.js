@@ -1,7 +1,7 @@
 "use client";
 // Viaggi, in tre schede: Nuovi viaggi (in programma o in corso), Viaggi passati, Nuovi obiettivi.
 // Ogni viaggio è una scheda compatta: si apre in /trip con cronologia e mappa.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import BottomNav from "@/components/BottomNav";
@@ -69,6 +69,11 @@ export default function Trips() {
   const routeKm = data.routes.reduce((a, r) => a + (r.distance_km || 0), 0);
 
   const [tab, setTab] = useState(null);
+  // /trips?tab=goals (dal tutorial) apre direttamente la scheda
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("tab");
+    if (["new", "past", "goals"].includes(p)) setTab(p);
+  }, []);
   const current = tab ?? (upcoming.length || !past.length ? "new" : "past");
 
   return (

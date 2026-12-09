@@ -10,6 +10,7 @@ import HereSheet from "@/components/HereSheet";
 import { currentPosition } from "@/lib/geo";
 import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
+import Tour from "@/components/Tour";
 import Icon from "@/components/Icon";
 import { placeName, useI18n } from "@/lib/i18n";
 import { useAtlas } from "@/lib/useAtlas";
@@ -142,6 +143,9 @@ export default function Home() {
         </div>
       </main>
       <BottomNav />
+      {settings._loaded && !settings.tourDone && data.ready && !place && !here && (
+        <Tour name={settings.firstName} hasPlaces={stats.visited.length > 0} hasGoals={data.goals.length > 0} />
+      )}
     </>
   );
 }

@@ -126,6 +126,9 @@ export default function Settings() {
             <Icon name="tag" size={18} /><span className="flex1">{t("catMgmt.title")}</span>
             <span className="tiny muted">{t("settings.categoriesNote")}</span><Icon name="chevron" size={16} />
           </Link>
+          <button className="list-row" style={{ width: "100%", border: 0, background: "transparent", textAlign: "left", color: "var(--text)" }} onClick={() => { updateSettings({ tourDone: false }); router.push("/"); }}>
+            <Icon name="globe" size={18} /><span className="flex1">{t("tour.replay")}</span><Icon name="chevron" size={16} />
+          </button>
           <div className="list-row"><span className="flex1">{t("settings.dateFormat")}</span><span className="muted small">{fmtDate(localDay())}</span></div>
           <div className="list-row"><span className="flex1">{t("settings.badgeNotifications")}</span><Switch checked={s.badgeNotifications} label={t("settings.badgeNotifications")} onChange={(v) => updateSettings({ badgeNotifications: v })} /></div>
           <div className="list-row" style={{ padding: "10px 14px" }}>

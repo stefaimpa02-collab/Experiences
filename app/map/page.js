@@ -10,6 +10,7 @@ import HereSheet from "@/components/HereSheet";
 import { currentPosition } from "@/lib/geo";
 import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
+import TimeLegend from "@/components/TimeLegend";
 import Icon from "@/components/Icon";
 import { useI18n } from "@/lib/i18n";
 import { useAtlas } from "@/lib/useAtlas";
@@ -21,11 +22,12 @@ function MapScreen() {
   const [year, setYear] = useState("");
   const [minRating, setMinRating] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
+  const [time, setTime] = useState("all"); // all | new | past
   const [selected, setSelected] = useState(params.get("place"));
   const [view, setView] = useState(null);
   const mapRef = useRef(null);
   const router = useRouter();
-  const { data, stats, points, countries, routes, tracks, years } = useAtlas({ category, year, minRating: Number(minRating) });
+  const { data, stats, points, countries, routes, tracks, years } = useAtlas({ category, year, minRating: Number(minRating), byTime: true, pinsByTime: false, time });
 
   // punto di partenza: il luogo richiesto, altrimenti l'ultima visita
   const initial = useMemo(() => {
@@ -100,7 +102,9 @@ function MapScreen() {
           <button aria-label={t("here.button")} onClick={locate} style={{ color: "var(--accent-2)" }}><Icon name="locate" size={18} /></button>
         </div>
         <div className="map-overlay-bottom">
-          {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place && <PlaceSheet place={place} visits={stats.allByPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
+          {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place ? <PlaceSheet place={place} visits={stats.allByPlace.get(place.id) || []} onClose={() => setSelected(null)} /> : (
+            <div style={{ maxWidth: 560, width: "100%", margin: "0 auto" }}><TimeLegend value={time} onChange={setTime} style={{ alignSelf: "flex-start", width: "fit-content" }} /></div>
+          )}
         </div>
       </main>
       <BottomNav />

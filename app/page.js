@@ -11,6 +11,7 @@ import { currentPosition } from "@/lib/geo";
 import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
 import Tour from "@/components/Tour";
+import TimeLegend from "@/components/TimeLegend";
 import Icon from "@/components/Icon";
 import { placeName, useI18n } from "@/lib/i18n";
 import { useAtlas } from "@/lib/useAtlas";
@@ -38,8 +39,6 @@ export default function Home() {
     setLocating(false);
   };
   const [time, setTime] = useState("all"); // all | new | past
-  // tocco su una voce della legenda: solo quella; di nuovo: tutte e due
-  const toggleTime = (k) => setTime((cur) => (cur === k ? "all" : k));
   const mapRef = useRef(null);
   const router = useRouter();
   const { data, stats, points, countries, routes, tracks } = useAtlas({ category, byTime: true, time });
@@ -129,11 +128,7 @@ export default function Home() {
             <>
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
                 <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end", alignItems: "center" }}>
-                  {/* legenda cliccabile: mostra solo i nuovi viaggi, solo i passati o entrambi */}
-                  <div className="globe-legend" role="group" aria-label={t("home.legend")}>
-                    <button type="button" aria-pressed={time !== "past"} className={time === "past" ? "off" : ""} onClick={() => toggleTime("new")}><i style={{ background: "var(--future)" }} />{t("home.legendNew")}</button>
-                    <button type="button" aria-pressed={time !== "new"} className={time === "new" ? "off" : ""} onClick={() => toggleTime("past")}><i style={{ background: "var(--accent)" }} />{t("home.legendPast")}</button>
-                  </div>
+                  <TimeLegend value={time} onChange={setTime} />
                   <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
                   <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>
                 </div>

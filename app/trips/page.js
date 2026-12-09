@@ -16,7 +16,8 @@ const flag = (cc) => cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(
 function tripCountries(visits, placeMap, lang) {
   const pick = (all) => [...new Set(visits.filter((v) => all || (v.details?.step !== "depart" && placeMap.get(v.place_id)?.category !== "airport"))
     .map((v) => placeMap.get(v.place_id)?.country_code?.toUpperCase()).filter(Boolean))];
-  let codes = pick(false);
+  let codes = pick(false); // senza partenza e scali
+  if (!codes.length) codes = [...new Set(visits.filter((v) => v.details?.step !== "depart").map((v) => placeMap.get(v.place_id)?.country_code?.toUpperCase()).filter(Boolean))]; // anche l'aeroporto d'arrivo
   if (!codes.length) codes = pick(true);
   let names;
   try { names = new Intl.DisplayNames([lang], { type: "region" }); } catch { names = null; }

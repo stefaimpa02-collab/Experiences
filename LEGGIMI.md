@@ -101,6 +101,8 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **2.3** – **Nuova esperienza**: data con accanto lo stato ("Già fatta"/"In programma") e le 5 stelle su una riga a parte (prima le stelle coprivano la data sul telefono)
 - **2.3** – **Globo**: in alto solo "Il mio atlante"; la legenda è cliccabile: solo nuovi viaggi, solo passati o entrambi (`useAtlas({ time })`)
 - **2.3** – **Prove in locale**: `allowedDevOrigins` include `127.0.0.1`, così si può provare su http://127.0.0.1:3000 con dati separati da quelli di http://localhost:3000 (dove c'è l'account vero)
+- **2.3** – **Paesi dei nuovi viaggi in verde** sul globo e sulla mappa: le mete dei viaggi in programma (conta anche l'aeroporto d'arrivo, non la "Partenza da"); arancio i paesi già visitati. Se un punto sulla costa cade in mare sulla carta semplificata, `countryIdFor` cerca il paese lì vicino
+- **2.3** – **Mappa**: stessa legenda cliccabile del globo (`components/TimeLegend.js`): nuovi, passati o entrambi; paesi e tratte colorati per data, i pin restano colorati per categoria
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

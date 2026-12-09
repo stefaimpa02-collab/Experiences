@@ -8,9 +8,9 @@ import Icon from "@/components/Icon";
 import MapView from "@/components/MapView";
 import { toast } from "@/components/Toast";
 import { placeName, useI18n } from "@/lib/i18n";
-import { deleteVisit, put, uid, now, useData } from "@/lib/db";
+import { deleteTrip, deleteVisit, put, uid, now, useData } from "@/lib/db";
 import { loadCountries, searchPlaces } from "@/lib/geo";
-import { guessCategory } from "@/lib/categories";
+import { catColor, catIcon, catLabel, guessCategory } from "@/lib/categories";
 import { badgeLabel, syncBadges } from "@/lib/stats";
 import { useSettings } from "@/lib/settings";
 import { localDay } from "@/lib/dates";
@@ -159,6 +159,7 @@ function StepEditor({ trip, steps, onClose }) {
           <label className="field flex1"><span className="label">{t("visit.date")}</span><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label className="field" style={{ width: 120 }}><span className="label">{t("itinerary.time")}</span><input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         </div>
+        <span className={"tag " + ((date || localDay()) > localDay() ? "planned" : "past")} style={{ alignSelf: "flex-start" }}>{(date || localDay()) > localDay() ? t("visit.planned") : t("visit.pastLabel")}</span>
         <label className="field"><span className="label">{t("itinerary.note")}</span><input className="input" value={note} placeholder={transport ? t("itinerary.notePhTransport") : t("itinerary.notePh")} onChange={(e) => setNote(e.target.value)} /></label>
 
         <div className="row gap-10">
@@ -208,6 +209,7 @@ function TripView({ id }) {
           <h1 className="ellipsis" style={{ fontSize: 22 }}>{trip.name}</h1>
           <span className="muted small">{trip.start_date && fmtDate(trip.start_date)}{trip.end_date && trip.end_date !== trip.start_date ? ` – ${fmtDate(trip.end_date)}` : ""}</span>
         </div>
+        <button className="icon-btn" aria-label={t("trips.delete")} style={{ color: "var(--text-2)" }} onClick={async () => { if (confirm(t("trips.confirmDelete"))) { await deleteTrip(trip.id); router.replace("/trips"); } }}><Icon name="trash" size={18} /></button>
       </header>
 
       {points.length > 0 && (
@@ -217,7 +219,7 @@ function TripView({ id }) {
       )}
 
       <div className="row gap-8 wrap">
-        <span className="tag">{t("itinerary.stepsN", { n: steps.length })}</span>
+        <span className="tag">{steps.length === 1 ? t("itinerary.stepsOne") : t("itinerary.stepsN", { n: steps.length })}</span>
         {km > 0 && <span className="tag">{fmtNum(km)} km</span>}
       </div>
 
@@ -230,12 +232,16 @@ function TripView({ id }) {
             <ol>
               {d.items.map((s) => {
                 const p = placeMap.get(s.place_id);
-                const st = stepType(s.details.step);
+                // tappa dell'itinerario, oppure esperienza normale aggiunta al viaggio
+                const step = s.details?.step;
+                const st = step ? stepType(step) : { icon: catIcon(p?.category), transport: false };
+                const col = step ? stepColor(step) : catColor(p?.category);
+                const label = step ? t("itinerary.types." + step) : catLabel(p?.category || "other", t);
                 return (
                   <li key={s.id} className="tl-step">
-                    <span className="tl-dot" style={{ color: stepColor(st.key), borderColor: stepColor(st.key) }}><Icon name={st.icon} size={16} /></span>
+                    <span className="tl-dot" style={{ color: col, borderColor: col }}><Icon name={st.icon} size={16} /></span>
                     <Link href={p ? `/place?id=${p.id}` : "#"} className="col flex1 min0" style={{ color: "var(--text)" }}>
-                      <span className="tiny" style={{ color: stepColor(st.key), fontWeight: 600 }}>{t("itinerary.types." + st.key)}{s.details.time ? ` · ${s.details.time}` : ""}</span>
+                      <span className="tiny" style={{ color: col, fontWeight: 600 }}>{label}{s.details?.time ? ` · ${s.details.time}` : ""}{s.visited_on > localDay() ? ` · ${t("visit.planned")}` : ""}</span>
                       <span className="ellipsis" style={{ fontWeight: 600 }}>{st.transport ? "→ " : ""}{p ? placeName(p, lang) : "?"}</span>
                       {(s.notes || p?.city) && <span className="muted tiny ellipsis">{[s.notes, p?.city].filter(Boolean).join(" · ")}</span>}
                     </Link>

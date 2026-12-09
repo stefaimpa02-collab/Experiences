@@ -34,7 +34,7 @@ export default function Goals() {
 
   const today = localDay();
   const upcoming = data.trips.filter((tr) => tr.start_date && tr.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
-  const wishes = data.places.filter((p) => p.wish && !st.byPlace.has(p.id));
+  const wishes = data.places.filter((p) => p.wish && !st.allByPlace.has(p.id));
   const goals = [...data.goals].sort((a, b) => (a.due_date || "9").localeCompare(b.due_date || "9"));
   const days = (d) => Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
 

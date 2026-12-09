@@ -15,7 +15,7 @@ function placesGeoJSON(points) {
     features: points.map((p) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-      properties: { id: p.id, color: p.wish ? "#0E1726" : catColor(p.category) || "#F4F1E8", wish: p.wish ? 1 : 0 },
+      properties: { id: p.id, color: p.wish ? "#0E1726" : p.color || catColor(p.category) || "#F4F1E8", wish: p.wish ? 1 : 0 },
     })),
   };
 }
@@ -23,7 +23,7 @@ function placesGeoJSON(points) {
 function routesGeoJSON(routes) {
   return {
     type: "FeatureCollection",
-    features: routes.map(([a, b]) => ({ type: "Feature", geometry: { type: "LineString", coordinates: greatCircle(a, b) }, properties: {} })),
+    features: routes.map((r) => ({ type: "Feature", geometry: { type: "LineString", coordinates: greatCircle(r[0], r[1]) }, properties: { color: r.color || "#7AA7FF" } })),
   };
 }
 
@@ -107,7 +107,7 @@ const MapView = forwardRef(function MapView(
         map.addLayer({ id: "countries-line", type: "line", source: "countries", paint: { "line-color": "#F2A65A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 0] } });
 
         map.addSource("routes", { type: "geojson", data: EMPTY });
-        map.addLayer({ id: "routes", type: "line", source: "routes", paint: { "line-color": "#7AA7FF", "line-width": 1.6, "line-dasharray": [2, 2] } });
+        map.addLayer({ id: "routes", type: "line", source: "routes", paint: { "line-color": ["get", "color"], "line-width": 1.6, "line-dasharray": [2, 2] } });
 
         map.addSource("tracks", { type: "geojson", data: EMPTY });
         map.addLayer({ id: "tracks-casing", type: "line", source: "tracks", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#0B1320", "line-width": ["interpolate", ["linear"], ["zoom"], 2, 2.5, 12, 7], "line-opacity": 0.8 } });

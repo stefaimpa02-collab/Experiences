@@ -21,7 +21,10 @@
     "hint": "Drag to rotate · pinch to zoom",
     "profile": "Profile and settings",
     "empty": "Your atlas is empty. Add your first experience with the + button.",
-    "noResults": "No matching places"
+    "noResults": "No matching places",
+    "legend": "Colour legend",
+    "legendNew": "New trips",
+    "legendPast": "Past trips"
   },
   "categories": {
     "all": "All",
@@ -120,7 +123,20 @@
     "cancel": "Cancel",
     "customName": "Name of the place",
     "details": "{category} details",
-    "yourPlace": "Already in your atlas"
+    "yourPlace": "Already in your atlas",
+    "status": "Status",
+    "planned": "Planned",
+    "pastLabel": "Past experience",
+    "plannedHint": "Future date: this is a new, planned experience. It's green on the globe and doesn't count towards countries, stats and badges until the date arrives.",
+    "pastHint": "Today or a past date: an experience you've already had, counted in your atlas.",
+    "savePlanned": "Save as planned",
+    "route": "Route",
+    "routeTitle": "New route",
+    "routeRecord": "Record with GPS",
+    "routeRecordHint": "Hike, motorbike, car or bike ride as you go",
+    "routePlan": "By stops",
+    "routePlanHint": "Up to 10 stops: the road is rebuilt for you",
+    "routeImportHint": "GPX, KML or GeoJSON file from another app"
   },
   "details": {
     "iata": "IATA code",
@@ -149,7 +165,21 @@
     "seeOnMap": "See on map",
     "delete": "Delete trip",
     "confirmDelete": "Delete this trip? Its visits are kept.",
-    "upcoming": "Upcoming"
+    "upcoming": "Upcoming",
+    "newShort": "New",
+    "tabNew": "New trips",
+    "tabPast": "Past",
+    "tabGoals": "Goals",
+    "emptyNew": "No trips planned. Create a trip with future dates: it'll be green on the globe.",
+    "emptyPast": "No past trips yet.",
+    "noDates": "No dates",
+    "placesN": "{n} places",
+    "routesN": "{n} routes",
+    "running": "ongoing",
+    "looseN": "{n} experiences outside a trip",
+    "allGoals": "All goals",
+    "placesOne": "1 place",
+    "routesOne": "1 route"
   },
   "stats": {
     "title": "Stats",
@@ -568,6 +598,7 @@
       "restaurant": "Restaurant",
       "hotel": "Hotel",
       "experience": "Experience"
-    }
+    },
+    "stepsOne": "1 stop"
   }
 }

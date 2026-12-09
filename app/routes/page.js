@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import BottomNav from "@/components/BottomNav";
 import { useI18n } from "@/lib/i18n";
-import { put, uid, useData } from "@/lib/db";
+import { useData } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
-import { ROUTE_TYPES, fmtDuration, readTrackFile, routeColor, routeIcon, useRecording } from "@/lib/routes";
+import { ROUTE_TYPES, fmtDuration, importTrackFile, routeColor, routeIcon, useRecording } from "@/lib/routes";
 import { toast } from "@/components/Toast";
 
 export default function Routes() {
@@ -34,18 +34,13 @@ export default function Routes() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 30 * 1024 * 1024) { toast(t("routes.tooBig"), "error"); return; }
     setBusy(true);
     try {
-      const tr = await readTrackFile(file);
-      const rec = await put("routes", {
-        id: uid(), name: (tr.name.trim() || t("routes.untitled")).slice(0, 120), type: type === "all" ? "hike" : type, date: tr.date, notes: "", trip_id: null,
-        points: tr.points, ...pick(tr.stats), source: "import", created_at: new Date().toISOString(),
-      });
+      const rec = await importTrackFile(file, { type: type === "all" ? "hike" : type, untitled: t("routes.untitled") });
       toast(t("routes.imported"));
       router.push(`/route?id=${rec.id}&edit=1`);
     } catch (err) {
-      toast(err.message === "no_track" ? t("routes.noTrack") : t("routes.badFile"), "error");
+      toast(err.message === "too_big" ? t("routes.tooBig") : err.message === "no_track" ? t("routes.noTrack") : t("routes.badFile"), "error");
     }
     setBusy(false);
   };
@@ -112,4 +107,3 @@ export default function Routes() {
   );
 }
 
-const pick = (st) => ({ distance_km: st.distance_km, elevation_gain: st.elevation_gain, duration_s: st.duration_s });

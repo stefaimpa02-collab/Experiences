@@ -38,7 +38,7 @@ export default function Home() {
   };
   const mapRef = useRef(null);
   const router = useRouter();
-  const { data, stats, points, countries, routes, tracks } = useAtlas({ category });
+  const { data, stats, points, countries, routes, tracks } = useAtlas({ category, byTime: true });
 
   const place = data.places.find((p) => p.id === selected);
   const matches = useMemo(() => {
@@ -123,11 +123,15 @@ export default function Home() {
           {here ? (
             <HereSheet here={here} onClose={() => setHere(null)} />
           ) : place ? (
-            <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />
+            <PlaceSheet place={place} visits={stats.allByPlace.get(place.id) || []} onClose={() => setSelected(null)} />
           ) : (
             <>
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
-                <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end" }}>
+                <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end", alignItems: "center" }}>
+                  <div className="globe-legend" aria-label={t("home.legend")}>
+                    <span><i style={{ background: "var(--future)" }} />{t("home.legendNew")}</span>
+                    <span><i style={{ background: "var(--accent)" }} />{t("home.legendPast")}</span>
+                  </div>
                   <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
                   <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>
                 </div>

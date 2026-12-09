@@ -14,6 +14,7 @@ import { readGps, resizeImage } from "@/lib/photos";
 import { badgeLabel, syncBadges } from "@/lib/stats";
 import { useSettings } from "@/lib/settings";
 import { localDay } from "@/lib/dates";
+import { importTrackFile } from "@/lib/routes";
 
 const today = () => localDay();
 
@@ -52,6 +53,21 @@ function AddVisit() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef(null);
+  const trackRef = useRef(null);
+  const [routeMenu, setRouteMenu] = useState(false); // scelta: registra, per punti, importa
+  const [importing, setImporting] = useState(false);
+  const importTrack = async (file) => {
+    if (!file) return;
+    setImporting(true);
+    try {
+      const rec = await importTrackFile(file, { untitled: t("routes.untitled") });
+      toast(t("routes.imported"));
+      router.push(`/route?id=${rec.id}&edit=1`);
+    } catch (err) {
+      toast(err.message === "too_big" ? t("routes.tooBig") : err.message === "no_track" ? t("routes.noTrack") : t("routes.badFile"), "error");
+      setImporting(false);
+    }
+  };
   const gpsRef = useRef(null);
 
   // luogo passato nell'indirizzo (?place=id)
@@ -148,8 +164,8 @@ function AddVisit() {
       } else if (tripId === "__new") trip_id = null;
 
       const visit = {
-        id: uid(), place_id: record.id, trip_id, visited_on: day, rating: rating || null,
-        notes: notes.trim(), price: price ? Number(price) : null, with_whom: withWhom.trim(),
+        id: uid(), place_id: record.id, trip_id, visited_on: day, rating: planned ? null : rating || null,
+        notes: notes.trim(), price: !planned && price ? Number(price) : null, with_whom: withWhom.trim(),
         details: Object.fromEntries(Object.entries(details).filter(([, v]) => v?.trim())), created_at: now(),
       };
       await put("visits", visit);
@@ -166,6 +182,8 @@ function AddVisit() {
   };
 
   const fields = wishMode ? [] : DETAIL_FIELDS[category] || [];
+  // in base alla data: nuova esperienza (in programma) o esperienza passata
+  const planned = !wishMode && (date || today()) > today();
   const color = catColor(category);
 
   return (
@@ -238,7 +256,10 @@ function AddVisit() {
         <legend className="label">{t("visit.category")}</legend>
         <div className="chips wrap">
           {!wishMode && (
-            <button type="button" className="chip trip" onClick={() => router.push("/trip?new=1")}><Icon name="suitcase" size={14} />{t("itinerary.category")}</button>
+            <>
+              <button type="button" className="chip trip" onClick={() => router.push("/trip?new=1")}><Icon name="suitcase" size={14} />{t("itinerary.category")}</button>
+              <button type="button" className="chip trip" onClick={() => setRouteMenu(true)}><Icon name="route" size={14} />{t("visit.route")}</button>
+            </>
           )}
           {allCategories(data.categories).map((c) => (
             <button key={c} type="button" className="chip accent" aria-pressed={category === c} onClick={() => setCategory(c)}>{catLabel(c, t)}</button>
@@ -254,6 +275,12 @@ function AddVisit() {
               <span className="label">{t("visit.date")}</span>
               <input className="input" type="date" value={date} max="2100-12-31" onChange={(e) => setDate(e.target.value)} />
             </label>
+            {planned ? (
+              <div className="field flex1">
+                <span className="label">{t("visit.status")}</span>
+                <span className="tag planned" style={{ alignSelf: "flex-start", height: 40, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="clock" size={14} />{t("visit.planned")}</span>
+              </div>
+            ) : (
             <div className="field flex1">
               <span className="label" id="rating-label">{t("visit.rating")}</span>
               <div className="stars" role="radiogroup" aria-labelledby="rating-label">
@@ -264,7 +291,9 @@ function AddVisit() {
                 ))}
               </div>
             </div>
+            )}
           </div>
+          <p className="tiny muted" style={{ margin: "-6px 0 0" }}>{planned ? t("visit.plannedHint") : t("visit.pastHint")}</p>
 
           {fields.length > 0 && (
             <div className="details-box">
@@ -285,10 +314,10 @@ function AddVisit() {
               <span className="label">{t("visit.withWhom")}</span>
               <input className="input" value={withWhom} onChange={(e) => setWithWhom(e.target.value)} />
             </label>
-            <label className="field" style={{ width: 110 }}>
+            {!planned && <label className="field" style={{ width: 110 }}>
               <span className="label">{t("visit.price")}</span>
               <input className="input" type="number" inputMode="decimal" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
-            </label>
+            </label>}
           </div>
 
           <label className="field">
@@ -332,10 +361,33 @@ function AddVisit() {
       <div className="action-bar">
         <div>
           <button className="btn btn-primary btn-lg flex1" onClick={save} disabled={saving}>
-            {saving ? t("visit.saving") : wishMode ? t("visit.saveWish") : t("visit.save")}
+            {saving ? t("visit.saving") : wishMode ? t("visit.saveWish") : planned ? t("visit.savePlanned") : t("visit.save")}
           </button>
         </div>
       </div>
+
+      {routeMenu && (
+        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setRouteMenu(false)}>
+          <div className="dialog" role="dialog" aria-label={t("visit.route")}>
+            <h2>{t("visit.routeTitle")}</h2>
+            <p className="muted small" style={{ margin: 0 }}>{t("routes.cta")}</p>
+            <Link href="/routes/record" className="card row gap-12" style={{ color: "var(--text)" }}>
+              <span className="cat-icon" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}><Icon name="record" size={18} fill="currentColor" /></span>
+              <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("visit.routeRecord")}</span><span className="tiny muted">{t("visit.routeRecordHint")}</span></span>
+            </Link>
+            <Link href="/routes/plan" className="card row gap-12" style={{ color: "var(--text)" }}>
+              <span className="cat-icon" style={{ background: "#12233A", color: "#7AA7FF" }}><Icon name="pin" size={18} /></span>
+              <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("visit.routePlan")}</span><span className="tiny muted">{t("visit.routePlanHint")}</span></span>
+            </Link>
+            <button type="button" className="card row gap-12" disabled={importing} onClick={() => trackRef.current?.click()} style={{ color: "var(--text)", textAlign: "left", width: "100%" }}>
+              <span className="cat-icon" style={{ background: "#12233A", color: "#6CC08B" }}><Icon name="upload" size={18} /></span>
+              <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{importing ? t("routes.reading") : t("routes.import")}</span><span className="tiny muted">{t("visit.routeImportHint")}</span></span>
+            </button>
+            <input ref={trackRef} type="file" accept=".gpx,.kml,.geojson,.json,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden onChange={(e) => { importTrack(e.target.files?.[0]); e.target.value = ""; }} />
+            <button className="btn btn-ghost" onClick={() => setRouteMenu(false)}>{t("visit.cancel")}</button>
+          </div>
+        </div>
+      )}
 
       {picking && (
         <div className="modal" role="dialog" aria-label={t("visit.pickOnMap")}>

@@ -100,7 +100,7 @@ function MapScreen() {
           <button aria-label={t("here.button")} onClick={locate} style={{ color: "var(--accent-2)" }}><Icon name="locate" size={18} /></button>
         </div>
         <div className="map-overlay-bottom">
-          {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place && <PlaceSheet place={place} visits={stats.byPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
+          {here ? <HereSheet here={here} onClose={() => setHere(null)} /> : place && <PlaceSheet place={place} visits={stats.allByPlace.get(place.id) || []} onClose={() => setSelected(null)} />}
         </div>
       </main>
       <BottomNav />

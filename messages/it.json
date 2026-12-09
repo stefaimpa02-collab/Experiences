@@ -21,7 +21,10 @@
     "hint": "Trascina per ruotare · pizzica per ingrandire",
     "profile": "Profilo e impostazioni",
     "empty": "Il tuo atlante è vuoto. Aggiungi la prima esperienza con il pulsante +.",
-    "noResults": "Nessun luogo trovato"
+    "noResults": "Nessun luogo trovato",
+    "legend": "Legenda dei colori",
+    "legendNew": "Nuovi viaggi",
+    "legendPast": "Viaggi passati"
   },
   "categories": {
     "all": "Tutti",
@@ -120,7 +123,20 @@
     "cancel": "Annulla",
     "customName": "Nome del luogo",
     "details": "Dettagli {category}",
-    "yourPlace": "Già nel tuo atlante"
+    "yourPlace": "Già nel tuo atlante",
+    "status": "Stato",
+    "planned": "In programma",
+    "pastLabel": "Esperienza passata",
+    "plannedHint": "Data futura: è una nuova esperienza in programma. Sul globo è verde e non conta in paesi, statistiche e badge finché la data non arriva.",
+    "pastHint": "Data di oggi o passata: è un'esperienza già fatta e conta nel tuo atlante.",
+    "savePlanned": "Salva in programma",
+    "route": "Percorso",
+    "routeTitle": "Nuovo percorso",
+    "routeRecord": "Registra col GPS",
+    "routeRecordHint": "Trekking, giro in moto, in auto o in bici mentre lo fai",
+    "routePlan": "Per punti",
+    "routePlanHint": "Fino a 10 tappe: la strada si ricostruisce da sola",
+    "routeImportHint": "File GPX, KML o GeoJSON da un'altra app"
   },
   "details": {
     "iata": "Codice IATA",
@@ -149,7 +165,21 @@
     "seeOnMap": "Vedi sulla mappa",
     "delete": "Elimina viaggio",
     "confirmDelete": "Eliminare questo viaggio? Le visite restano.",
-    "upcoming": "In programma"
+    "upcoming": "In programma",
+    "newShort": "Nuovo",
+    "tabNew": "Nuovi viaggi",
+    "tabPast": "Passati",
+    "tabGoals": "Obiettivi",
+    "emptyNew": "Nessun viaggio in programma. Crea un viaggio con date future: sul globo sarà verde.",
+    "emptyPast": "Ancora nessun viaggio passato.",
+    "noDates": "Senza date",
+    "placesN": "{n} luoghi",
+    "routesN": "{n} percorsi",
+    "running": "in corso",
+    "looseN": "{n} esperienze fuori da un viaggio",
+    "allGoals": "Tutti gli obiettivi",
+    "placesOne": "1 luogo",
+    "routesOne": "1 percorso"
   },
   "stats": {
     "title": "Statistiche",
@@ -568,6 +598,7 @@
       "restaurant": "Ristorante",
       "hotel": "Hotel",
       "experience": "Esperienza"
-    }
+    },
+    "stepsOne": "1 tappa"
   }
 }

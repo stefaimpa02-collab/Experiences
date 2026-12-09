@@ -1,155 +1,160 @@
 "use client";
-// Viaggi e cronologia: visite raggruppate per viaggio
+// Viaggi, in tre schede: Nuovi viaggi (in programma o in corso), Viaggi passati, Nuovi obiettivi.
+// Ogni viaggio è una scheda compatta: si apre in /trip con cronologia e mappa.
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import BottomNav from "@/components/BottomNav";
 import { placeName, useI18n } from "@/lib/i18n";
-import { deleteTrip, put, uid, useData } from "@/lib/db";
+import { useData } from "@/lib/db";
 import { catColor, catIcon } from "@/lib/categories";
-import { routeColor, routeIcon } from "@/lib/routes";
 import { localDay } from "@/lib/dates";
 import { sortSteps } from "@/lib/itinerary";
 
-function VisitRow({ v, place }) {
-  const { lang, fmtDate } = useI18n();
-  if (!place) return null;
+const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+
+function TripCard({ tr, today }) {
+  const { t, fmtDate } = useI18n();
+  const upcoming = tr.end >= today;
+  const running = tr.start <= today && tr.end >= today;
+  const n = tr.start ? daysBetween(today, tr.start) : null;
+  const color = upcoming ? "var(--future)" : "var(--accent)";
+  const cats = [...new Set(tr.places.map((p) => p.category))].slice(0, 5);
   return (
-    <Link href={`/place?id=${place.id}`} className="list-row" style={{ color: "var(--text)" }}>
-      <span style={{ color: catColor(place.category) }}><Icon name={catIcon(place.category)} size={18} /></span>
-      <span className="col flex1 min0" style={{ padding: "8px 0" }}>
-        <span className="ellipsis" style={{ fontWeight: 500 }}>{placeName(place, lang)}</span>
-        <span className="muted tiny">{place.city}</span>
+    <Link href={`/trip?id=${tr.id}`} className="card row gap-12" style={{ color: "var(--text)" }}>
+      <span className="cat-icon" style={{ background: upcoming ? "rgba(92,203,122,.14)" : "var(--accent-soft)", color }}><Icon name="suitcase" size={20} /></span>
+      <span className="col flex1 min0 gap-4">
+        <span className="ellipsis" style={{ fontWeight: 600 }}>{tr.name}</span>
+        <span className="muted tiny">{tr.start ? fmtDate(tr.start) : t("trips.noDates")}{tr.end && tr.end !== tr.start ? ` – ${fmtDate(tr.end)}` : ""}</span>
+        <span className="row gap-6 tiny muted" style={{ alignItems: "center" }}>
+          {cats.map((c) => <span key={c} style={{ color: catColor(c), display: "inline-flex" }}><Icon name={catIcon(c)} size={13} /></span>)}
+          <span>{tr.places.length === 1 ? t("trips.placesOne") : t("trips.placesN", { n: tr.places.length })}{tr.routes.length ? ` · ${tr.routes.length === 1 ? t("trips.routesOne") : t("trips.routesN", { n: tr.routes.length })}` : ""}</span>
+        </span>
       </span>
-      <span className="muted tiny">{fmtDate(v.visited_on, { day: "numeric", month: "short" })}</span>
+      {upcoming ? (
+        <span className="col" style={{ alignItems: "center", color, minWidth: 48 }}>
+          {running ? <span className="tiny" style={{ fontWeight: 700 }}>{t("trips.running")}</span> : n === 0 ? <span className="tiny" style={{ fontWeight: 700 }}>{t("goals.today")}</span> : n != null && <><span className="tiny">{t("goals.inDays")}</span><span style={{ fontWeight: 700, fontSize: 18 }}>{n}</span><span className="tiny">{t("goals.days")}</span></>}
+        </span>
+      ) : <Icon name="chevron" size={16} />}
     </Link>
   );
 }
 
 export default function Trips() {
-  const { t, fmtDate, fmtNum } = useI18n();
+  const { t, lang, fmtDate, fmtNum } = useI18n();
   const data = useData();
-  const routeKm = data.routes.reduce((a, r) => a + (r.distance_km || 0), 0);
-  const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ name: "", start_date: "", end_date: "" });
-  const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places]);
   const today = localDay();
+  const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places]);
 
-  const trips = useMemo(() => {
-    return [...data.trips]
-      .map((tr) => {
-        const vs = sortSteps(data.visits.filter((v) => v.trip_id === tr.id)); // data, ora, ordine delle tappe
-        const rs = data.routes.filter((r) => r.trip_id === tr.id);
-        const start = tr.start_date || vs[0]?.visited_on || "";
-        const end = tr.end_date || vs[vs.length - 1]?.visited_on || start;
-        return { ...tr, visits: vs, routes: rs, start, end };
-      })
-      .sort((a, b) => b.start.localeCompare(a.start));
-  }, [data.trips, data.visits, data.routes]);
+  const { upcoming, past } = useMemo(() => {
+    const all = data.trips.map((tr) => {
+      const vs = sortSteps(data.visits.filter((v) => v.trip_id === tr.id));
+      const rs = data.routes.filter((r) => r.trip_id === tr.id);
+      const start = tr.start_date || vs[0]?.visited_on || "";
+      const end = tr.end_date || vs[vs.length - 1]?.visited_on || start;
+      const places = [...new Set(vs.map((v) => v.place_id))].map((id) => placeMap.get(id)).filter(Boolean);
+      return { ...tr, visits: vs, routes: rs, places, start, end };
+    });
+    return {
+      upcoming: all.filter((tr) => !tr.end || tr.end >= today).sort((a, b) => (a.start || "9").localeCompare(b.start || "9")),
+      past: all.filter((tr) => tr.end && tr.end < today).sort((a, b) => b.start.localeCompare(a.start)),
+    };
+  }, [data.trips, data.visits, data.routes, placeMap, today]);
 
-  // cronologia delle visite senza viaggio, per mese
-  const loose = useMemo(() => {
-    const groups = new Map();
-    for (const v of data.visits.filter((v) => !v.trip_id)) {
-      const k = v.visited_on.slice(0, 7);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(v);
-    }
-    return [...groups.entries()];
-  }, [data.visits]);
+  // obiettivi ancora da raggiungere e lista dei desideri
+  const goals = useMemo(() => data.goals.filter((g) => !g.done).sort((a, b) => (a.due_date || "9").localeCompare(b.due_date || "9")), [data.goals]);
+  const visitedIds = useMemo(() => new Set(data.visits.map((v) => v.place_id)), [data.visits]);
+  const wishes = data.places.filter((p) => p.wish && !visitedIds.has(p.id));
+  const loose = data.visits.filter((v) => !v.trip_id).length;
+  const routeKm = data.routes.reduce((a, r) => a + (r.distance_km || 0), 0);
 
-  const create = async () => {
-    await put("trips", { id: uid(), name: form.name.trim(), start_date: form.start_date || null, end_date: form.end_date || form.start_date || null, gpx_url: null });
-    setForm({ name: "", start_date: "", end_date: "" });
-    setAdding(false);
-  };
+  const [tab, setTab] = useState(null);
+  const current = tab ?? (upcoming.length || !past.length ? "new" : "past");
 
   return (
     <>
       <main className="screen">
         <header className="row between">
           <h1>{t("trips.title")}</h1>
-          <div className="row gap-8">
-            <Link href="/trip?new=1" className="btn btn-primary btn-small"><Icon name="suitcase" size={16} />{t("itinerary.category")}</Link>
-            <button className="btn btn-ghost btn-small" onClick={() => setAdding(true)}><Icon name="plus" size={16} />{t("trips.new")}</button>
-          </div>
+          <Link href="/trip?new=1" className="btn btn-primary btn-small"><Icon name="plus" size={16} />{t("trips.newShort")}</Link>
         </header>
 
-        <Link href="/routes" className="card row gap-12" style={{ color: "var(--text)" }}>
-          <span className="cat-icon" style={{ background: "#12233A", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
-          <span className="col flex1 min0">
-            <span style={{ fontWeight: 600 }}>{t("routes.title")}</span>
-            <span className="tiny muted">{data.routes.length ? t("routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
-          </span>
-          <Icon name="chevron" size={16} />
-        </Link>
+        <div className="segmented" role="tablist" aria-label={t("trips.title")} style={{ alignSelf: "stretch", display: "flex" }}>
+          {[["new", t("trips.tabNew"), upcoming.length], ["past", t("trips.tabPast"), past.length], ["goals", t("trips.tabGoals"), goals.length + wishes.length]].map(([k, label, n]) => (
+            <button key={k} role="tab" aria-selected={current === k} aria-pressed={current === k} onClick={() => setTab(k)} style={{ flex: 1 }}>{label}{n ? ` · ${n}` : ""}</button>
+          ))}
+        </div>
 
-        {trips.length === 0 && <p className="empty">{t("trips.empty")}</p>}
+        {current === "new" && (
+          <section className="col gap-10">
+            {upcoming.length === 0 ? (
+              <div className="card col gap-10" style={{ alignItems: "flex-start" }}>
+                <p className="muted small" style={{ margin: 0 }}>{t("trips.emptyNew")}</p>
+                <Link href="/trip?new=1" className="btn btn-ghost btn-small"><Icon name="suitcase" size={16} />{t("itinerary.newTrip")}</Link>
+              </div>
+            ) : upcoming.map((tr) => <TripCard key={tr.id} tr={tr} today={today} />)}
+          </section>
+        )}
 
-        {trips.map((tr) => (
-          <section key={tr.id} className="col gap-8">
-            <div className="row between gap-8">
-              <div className="col gap-4 min0">
-                <Link href={`/trip?id=${tr.id}`} style={{ color: "var(--text)" }}><h2 className="ellipsis">{tr.name} <Icon name="chevron" size={14} /></h2></Link>
-                <span className="muted small">
-                  {tr.start && fmtDate(tr.start)}{tr.end && tr.end !== tr.start ? ` – ${fmtDate(tr.end)}` : ""}
-                  {tr.start > today && <span className="tag" style={{ marginLeft: 8, color: "var(--accent)" }}>{t("trips.upcoming")}</span>}
-                </span>
-              </div>
-              <div className="row gap-4">
-                {tr.visits[0] && <Link href={`/map?place=${tr.visits[0].place_id}`} className="icon-btn" aria-label={t("trips.seeOnMap")} style={{ color: "var(--accent)" }}><Icon name="map" size={20} /></Link>}
-                <Link href={tr.visits.some((v) => v.details?.step) ? `/trip?id=${tr.id}&step=1` : `/add?trip=${tr.id}`} className="icon-btn" aria-label={t("nav.add")} style={{ color: "var(--text)" }}><Icon name="plus" size={20} /></Link>
-                <button className="icon-btn" aria-label={t("trips.delete")} style={{ color: "var(--text-2)" }} onClick={() => confirm(t("trips.confirmDelete")) && deleteTrip(tr.id)}><Icon name="trash" size={18} /></button>
-              </div>
-            </div>
-            {tr.visits.length === 0 && tr.routes.length === 0 ? <p className="muted small" style={{ margin: 0 }}>{t("trips.noVisits")}</p> : (
-              <div className="list-card">
-                {tr.routes.map((r) => (
-                  <Link key={r.id} href={`/route?id=${r.id}`} className="list-row" style={{ color: "var(--text)" }}>
-                    <span style={{ color: routeColor(r.type) }}><Icon name={routeIcon(r.type)} size={18} /></span>
-                    <span className="col flex1 min0" style={{ padding: "8px 0" }}>
-                      <span className="ellipsis" style={{ fontWeight: 500 }}>{r.name}</span>
-                      <span className="muted tiny">{fmtNum(r.distance_km || 0, 1)} km</span>
-                    </span>
-                    <span className="muted tiny">{fmtDate(r.date, { day: "numeric", month: "short" })}</span>
-                  </Link>
-                ))}
-                {tr.visits.map((v) => <VisitRow key={v.id} v={v} place={placeMap.get(v.place_id)} />)}
-              </div>
+        {current === "past" && (
+          <section className="col gap-10">
+            {past.length === 0 && <p className="empty">{t("trips.emptyPast")}</p>}
+            {past.map((tr) => <TripCard key={tr.id} tr={tr} today={today} />)}
+            <Link href="/routes" className="card row gap-12" style={{ color: "var(--text)" }}>
+              <span className="cat-icon" style={{ background: "#12233A", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
+              <span className="col flex1 min0">
+                <span style={{ fontWeight: 600 }}>{t("routes.title")}</span>
+                <span className="tiny muted">{data.routes.length ? t("routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
+              </span>
+              <Icon name="chevron" size={16} />
+            </Link>
+            {loose > 0 && (
+              <Link href="/lists?tab=places" className="card row gap-12" style={{ color: "var(--text)" }}>
+                <span className="cat-icon" style={{ background: "#12233A", color: "var(--text-2)" }}><Icon name="pin" size={20} /></span>
+                <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("trips.unassigned")}</span><span className="tiny muted">{t("trips.looseN", { n: loose })}</span></span>
+                <Icon name="chevron" size={16} />
+              </Link>
             )}
           </section>
-        ))}
+        )}
 
-        {loose.length > 0 && (
+        {current === "goals" && (
           <section className="col gap-10">
-            <span className="section-label">{t("trips.unassigned")}</span>
-            {loose.map(([month, vs]) => (
-              <div key={month} className="col gap-6">
-                <span className="muted small" style={{ fontWeight: 600 }}>{fmtDate(month + "-15", { month: "long", year: "numeric" })}</span>
-                <div className="list-card">{vs.map((v) => <VisitRow key={v.id} v={v} place={placeMap.get(v.place_id)} />)}</div>
+            {goals.length === 0 && wishes.length === 0 && <p className="empty">{t("goals.noGoals")}</p>}
+            {goals.length > 0 && (
+              <div className="list-card">
+                {goals.map((g) => (
+                  <Link key={g.id} href="/goals" className="list-row" style={{ color: "var(--text)" }}>
+                    <span style={{ color: "var(--future)" }}><Icon name="flag" size={18} /></span>
+                    <span className="col flex1 min0" style={{ padding: "8px 0" }}>
+                      <span className="ellipsis" style={{ fontWeight: 500 }}>{g.kind === "custom" ? g.title : `${g.target} ${t("goals.kind_" + g.kind).toLowerCase()}`}</span>
+                      {g.due_date && <span className="muted tiny">{t("goals.due")} {fmtDate(g.due_date)}</span>}
+                    </span>
+                  </Link>
+                ))}
               </div>
-            ))}
+            )}
+            {wishes.length > 0 && (
+              <>
+                <span className="section-label">{t("goals.wishlist")}</span>
+                <div className="list-card">
+                  {wishes.slice(0, 6).map((p) => (
+                    <Link key={p.id} href={`/place?id=${p.id}`} className="list-row" style={{ color: "var(--text)" }}>
+                      <span style={{ color: catColor(p.category) }}><Icon name="heart" size={18} /></span>
+                      <span className="col flex1 min0" style={{ padding: "8px 0" }}><span className="ellipsis" style={{ fontWeight: 500 }}>{placeName(p, lang)}</span><span className="muted tiny">{p.city}</span></span>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="row gap-8 wrap">
+              <Link href="/goals" className="btn btn-primary btn-small flex1"><Icon name="flag" size={16} />{t("trips.allGoals")}</Link>
+              <Link href="/add?wish=1" className="btn btn-ghost btn-small flex1"><Icon name="heart" size={16} />{t("goals.addWish")}</Link>
+            </div>
           </section>
         )}
       </main>
       <BottomNav />
-
-      {adding && (
-        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setAdding(false)}>
-          <div className="dialog" role="dialog" aria-label={t("trips.new")}>
-            <h2>{t("trips.new")}</h2>
-            <label className="field"><span className="label">{t("trips.name")}</span><input className="input" autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <div className="row gap-10">
-              <label className="field flex1"><span className="label">{t("trips.start")}</span><input className="input" type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></label>
-              <label className="field flex1"><span className="label">{t("trips.end")}</span><input className="input" type="date" value={form.end_date} min={form.start_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></label>
-            </div>
-            <div className="row gap-10">
-              <button className="btn btn-ghost flex1" onClick={() => setAdding(false)}>{t("visit.cancel")}</button>
-              <button className="btn btn-primary flex1" disabled={!form.name.trim()} onClick={create}>{t("trips.create")}</button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

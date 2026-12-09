@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Progetti/App/Experiences_2.1/04-app
+cd ~/Progetti/App/Experiences_2.2/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -119,4 +119,4 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **Avvisi del controllo automatico di Supabase**: `handle_new_user` e `rls_auto_enable` risultano "richiamabili", ma sono funzioni-trigger e il database rifiuta di eseguirle direttamente: innocue. Resta disattivata la *protezione dalle password rubate* (Authentication → Passwords), disponibile solo nei piani a pagamento.
 - **Provato nel browser** (profilo di prova locale, poi cancellato): registrazione bloccata senza "Ho almeno 16 anni", privacy e termini leggibili senza account, viaggio a tappe con tratta e km, cartolina per continente e traguardi, "Sono qui" (posizione simulata al Colosseo) con nuova esperienza precompilata. Nomi con codice HTML mostrati come testo.
 - **Corretto**: in *Nuova esperienza* e nelle tappe del viaggio, svuotando il campo data la visita restava solo sul dispositivo (il database la rifiutava, senza avvisi) e si perdeva all'uscita. Ora una data vuota diventa oggi.
-- **Da sapere**: con "Sono qui" la posizione viene inviata a Photon (komoot) o Overpass e a Nominatim per trovare i posti vicini (Photon mancava nell'informativa privacy: aggiunto); lo spazio `media` non ha un limite di dimensione o di tipo di file (si può aggiungere in Storage → media → Edit bucket, es. 10 MB e `image/*`).
+- **Da sapere**: con "Sono qui" la posizione viene inviata a Photon (komoot) o Overpass e a Nominatim per trovare i posti vicini (Photon mancava nell'informativa privacy: aggiunto); lo spazio `media` ora ha un limite (03/12/2026, impostato su Supabase): massimo 10 MB a file e solo immagini (`image/jpeg`, `png`, `webp`, `heic`, `heif`). L'app riduce già le foto in JPEG, quindi non cambia nulla per chi la usa.

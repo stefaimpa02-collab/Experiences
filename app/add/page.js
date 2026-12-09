@@ -270,30 +270,29 @@ function AddVisit() {
 
       {!wishMode && (
         <>
-          <div className="row gap-10" style={{ alignItems: "flex-start" }}>
+          {/* data (con lo stato accanto) e, sotto, il voto: su telefono le 5 stelle non stanno accanto alla data */}
+          <div className="row gap-10" style={{ alignItems: "flex-end" }}>
             <label className="field flex1">
               <span className="label">{t("visit.date")}</span>
               <input className="input" type="date" value={date} max="2100-12-31" onChange={(e) => setDate(e.target.value)} />
             </label>
-            {planned ? (
-              <div className="field flex1">
-                <span className="label">{t("visit.status")}</span>
-                <span className="tag planned" style={{ alignSelf: "flex-start", height: 40, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="clock" size={14} />{t("visit.planned")}</span>
-              </div>
-            ) : (
-            <div className="field flex1">
+            <span className={"tag " + (planned ? "planned" : "past")} style={{ height: 40, display: "inline-flex", alignItems: "center", gap: 6, flex: "none" }}>
+              <Icon name={planned ? "clock" : "check"} size={14} />{planned ? t("visit.planned") : t("visit.pastShort")}
+            </span>
+          </div>
+          <p className="tiny muted" style={{ margin: "-6px 0 0" }}>{planned ? t("visit.plannedHint") : t("visit.pastHint")}</p>
+          {!planned && (
+            <div className="field">
               <span className="label" id="rating-label">{t("visit.rating")}</span>
               <div className="stars" role="radiogroup" aria-labelledby="rating-label">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={t("visit.ratingAria", { n })} className={n <= rating ? "on" : ""} onClick={() => setRating(rating === n ? 0 : n)}>
-                    <Icon name="star" size={26} stroke={1.5} fill="currentColor" />
+                    <Icon name="star" size={30} stroke={1.5} fill="currentColor" />
                   </button>
                 ))}
               </div>
             </div>
-            )}
-          </div>
-          <p className="tiny muted" style={{ margin: "-6px 0 0" }}>{planned ? t("visit.plannedHint") : t("visit.pastHint")}</p>
+          )}
 
           {fields.length > 0 && (
             <div className="details-box">

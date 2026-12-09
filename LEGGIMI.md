@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Progetti/App/Experiences_2.2/04-app
+cd ~/Progetti/App/Experiences_2.3/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -95,6 +95,12 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **2.2** – **Nuova o passata in base alla data**: in *Nuova esperienza* una data futura vuol dire "In programma" (niente stelle e prezzo, pulsante "Salva in programma"); stessa etichetta nelle tappe dei viaggi. Le esperienze in programma non contano in paesi, città, statistiche e badge finché la data non arriva (`isPlanned`/`pastVisits` in `lib/stats.js`; `allByPlace` per le schede dei luoghi). Nessuna modifica al database
 - **2.2** – **Sicurezza**: intestazione *Content-Security-Policy* in `next.config.mjs` (l'app parla solo con sé stessa, Supabase, OpenFreeMap, Nominatim, Photon, Overpass e OSRM: **se aggiungi un servizio esterno va aggiunto lì**); l'import di un backup accetta solo foto contenute nel file (`data:image/...`), niente indirizzi esterni
 - **2.2** – **Tutorial al primo avvio** (`components/Tour.js`): benvenuto, 6 passaggi che evidenziano globo, +, filtri, contatori, Viaggi e Statistiche, poi "I tuoi primi passi" (prima esperienza, viaggio in programma, obiettivo). Si vede una volta per dispositivo (`settings.tourDone`); si rivede da Impostazioni → "Rivedi il tutorial". `/trips?tab=goals` apre direttamente la scheda Obiettivi
+- **2.3** – **Modifica viaggio e tappe**: in `/trip` matita per nome e date del viaggio e una matita per ogni tappa (tipo, luogo, data, ora, nota; voto e foto restano). Nello stesso giorno la "Partenza da" viene prima
+- **2.3** – **Paese nei viaggi**: ogni scheda in Viaggi mostra bandiera e nome del paese (dove si arriva: senza la partenza e gli aeroporti di scalo; nomi da `Intl.DisplayNames`)
+- **2.3** – **Aeroporti = scalo**: sul globo solo il puntino; il paese non si colora e non conta tra i paesi visitati (`computeStats` salta gli aeroporti per i paesi)
+- **2.3** – **Nuova esperienza**: data con accanto lo stato ("Già fatta"/"In programma") e le 5 stelle su una riga a parte (prima le stelle coprivano la data sul telefono)
+- **2.3** – **Globo**: in alto solo "Il mio atlante"; la legenda è cliccabile: solo nuovi viaggi, solo passati o entrambi (`useAtlas({ time })`)
+- **2.3** – **Prove in locale**: `allowedDevOrigins` include `127.0.0.1`, così si può provare su http://127.0.0.1:3000 con dati separati da quelli di http://localhost:3000 (dove c'è l'account vero)
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

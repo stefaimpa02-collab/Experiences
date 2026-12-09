@@ -305,8 +305,10 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
 .chip.trip { border-color: var(--accent); color: var(--accent); }
 
 /* legenda del globo: nuovi viaggi / viaggi passati */
-.globe-legend { margin-right: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 12px; background: rgba(21, 35, 58, .92); font-size: 11px; color: var(--text-2); }
-.globe-legend span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.globe-legend { margin-right: auto; display: flex; flex-direction: column; gap: 0; padding: 4px 10px; border-radius: 12px; background: rgba(21, 35, 58, .92); font-size: 11px; color: var(--text-2); }
+.globe-legend span, .globe-legend button { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.globe-legend button { background: none; border: 0; padding: 3px 0; color: inherit; font: inherit; cursor: pointer; min-height: 22px; }
+.globe-legend button.off { opacity: .4; text-decoration: line-through; }
 .globe-legend i { width: 9px; height: 9px; border-radius: 5px; display: inline-block; }
 .tag.planned { color: var(--future); border-color: rgba(92, 203, 122, .45); }
 .tag.past { color: var(--accent); }

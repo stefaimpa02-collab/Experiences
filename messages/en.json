@@ -136,7 +136,8 @@
     "routeRecordHint": "Hike, motorbike, car or bike ride as you go",
     "routePlan": "By stops",
     "routePlanHint": "Up to 10 stops: the road is rebuilt for you",
-    "routeImportHint": "GPX, KML or GeoJSON file from another app"
+    "routeImportHint": "GPX, KML or GeoJSON file from another app",
+    "pastShort": "Done"
   },
   "details": {
     "iata": "IATA code",
@@ -599,7 +600,12 @@
       "hotel": "Hotel",
       "experience": "Experience"
     },
-    "stepsOne": "1 stop"
+    "stepsOne": "1 stop",
+    "editStep": "Edit stop",
+    "updated": "Stop updated",
+    "editTrip": "Edit trip",
+    "saveTrip": "Save trip",
+    "tripUpdated": "Trip updated"
   },
   "tour": {
     "welcomeKicker": "Welcome to Experiences",

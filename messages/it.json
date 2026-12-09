@@ -136,7 +136,8 @@
     "routeRecordHint": "Trekking, giro in moto, in auto o in bici mentre lo fai",
     "routePlan": "Per punti",
     "routePlanHint": "Fino a 10 tappe: la strada si ricostruisce da sola",
-    "routeImportHint": "File GPX, KML o GeoJSON da un'altra app"
+    "routeImportHint": "File GPX, KML o GeoJSON da un'altra app",
+    "pastShort": "Già fatta"
   },
   "details": {
     "iata": "Codice IATA",
@@ -599,7 +600,12 @@
       "hotel": "Hotel",
       "experience": "Esperienza"
     },
-    "stepsOne": "1 tappa"
+    "stepsOne": "1 tappa",
+    "editStep": "Modifica tappa",
+    "updated": "Tappa aggiornata",
+    "editTrip": "Modifica viaggio",
+    "saveTrip": "Salva viaggio",
+    "tripUpdated": "Viaggio aggiornato"
   },
   "tour": {
     "welcomeKicker": "Benvenuto in Experiences",

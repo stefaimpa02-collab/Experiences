@@ -53,19 +53,20 @@ function NewTrip() {
 }
 
 // editor di una tappa
-function StepEditor({ trip, steps, onClose }) {
+function StepEditor({ trip, steps, onClose, edit = null }) {
   const { t, lang } = useI18n();
   const data = useData();
   const settings = useSettings();
   const last = steps[steps.length - 1];
-  const [type, setType] = useState(steps.length === 0 ? "depart" : "city");
-  const [place, setPlace] = useState(null);
+  // edit = tappa (visita) da modificare; senza: nuova tappa
+  const [type, setType] = useState(edit ? edit.details?.step || null : steps.length === 0 ? "depart" : "city");
+  const [place, setPlace] = useState(edit ? data.places.find((p) => p.id === edit.place_id) || null : null);
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
-  const [date, setDate] = useState(last?.visited_on || trip.start_date || localDay());
-  const [time, setTime] = useState("");
-  const [note, setNote] = useState("");
+  const [date, setDate] = useState(edit?.visited_on || last?.visited_on || trip.start_date || localDay());
+  const [time, setTime] = useState(edit?.details?.time || "");
+  const [note, setNote] = useState(edit?.notes || "");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -80,35 +81,41 @@ function StepEditor({ trip, steps, onClose }) {
   }, [q, lang]);
 
   const own = q.trim().length >= 2 ? data.places.filter((p) => placeName(p, lang).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 4) : [];
-  const transport = stepType(type).transport;
+  const transport = type ? stepType(type).transport : false;
 
   const save = async () => {
     if (!place) return;
     const day = date || localDay(); // campo data svuotato: oggi (nel database la data è obbligatoria)
     setSaving(true);
-    const st = stepType(type);
+    const st = type ? stepType(type) : {};
     let saved = place.id ? data.places.find((p) => p.id === place.id) : place.external_id ? data.places.find((p) => p.external_id === place.external_id) : null;
     const record = saved || { id: uid(), created_at: now(), details: {}, wish: false, ...place, category: st.cat || place.category || "other" };
     if (!saved) await put("places", record);
-    const order = steps.reduce((m, s) => Math.max(m, s.details?.order || 0), 0) + 1;
-    await put("visits", {
-      id: uid(), place_id: record.id, trip_id: trip.id, visited_on: day, rating: null, notes: note.trim(), price: null, with_whom: "",
-      details: { step: type, ...(time ? { time } : {}), order }, created_at: now(),
-    });
+    if (edit) {
+      // modifica: tiene voto, foto e altri dettagli; cambia tipo, luogo, data, ora e nota
+      const { step: _s, time: _t, ...rest } = edit.details || {};
+      await put("visits", { ...edit, place_id: record.id, visited_on: day, notes: note.trim(), details: { ...rest, ...(type ? { step: type } : {}), ...(time ? { time } : {}) } });
+    } else {
+      const order = steps.reduce((m, s) => Math.max(m, s.details?.order || 0), 0) + 1;
+      await put("visits", {
+        id: uid(), place_id: record.id, trip_id: trip.id, visited_on: day, rating: null, notes: note.trim(), price: null, with_whom: "",
+        details: { step: type, ...(time ? { time } : {}), order }, created_at: now(),
+      });
+    }
     // il viaggio copre le date di tutte le tappe
     const start = !trip.start_date || day < trip.start_date ? day : trip.start_date;
     const end = !trip.end_date || day > trip.end_date ? day : trip.end_date;
     if (start !== trip.start_date || end !== trip.end_date) await put("trips", { ...trip, start_date: start, end_date: end });
     const fresh = await syncBadges(await loadCountries());
     if (settings.badgeNotifications) fresh.forEach((k) => toast(t("badges.unlockedToast", { name: badgeLabel(k, t) }), "badge"));
-    toast(t("itinerary.added"));
+    toast(edit ? t("itinerary.updated") : t("itinerary.added"));
     onClose();
   };
 
   return (
     <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog col gap-12" role="dialog" aria-label={t("itinerary.addStep")} style={{ maxHeight: "88dvh", overflowY: "auto" }}>
-        <h2>{t("itinerary.addStep")}</h2>
+      <div className="dialog col gap-12" role="dialog" aria-label={edit ? t("itinerary.editStep") : t("itinerary.addStep")} style={{ maxHeight: "88dvh", overflowY: "auto" }}>
+        <h2>{edit ? t("itinerary.editStep") : t("itinerary.addStep")}</h2>
         <fieldset>
           <legend className="label">{t("itinerary.stepType")}</legend>
           <div className="chips wrap">
@@ -177,6 +184,8 @@ function TripView({ id }) {
   const params = useSearchParams();
   const data = useData();
   const [adding, setAdding] = useState(params.get("step") === "1");
+  const [editing, setEditing] = useState(null); // tappa da modificare
+  const [editTrip, setEditTrip] = useState(null); // { name, start_date, end_date }
   const trip = data.trips.find((x) => x.id === id);
   const placeMap = useMemo(() => new Map(data.places.map((p) => [p.id, p])), [data.places]);
   const visits = useMemo(() => data.visits.filter((v) => v.trip_id === id), [data.visits, id]);
@@ -209,6 +218,7 @@ function TripView({ id }) {
           <h1 className="ellipsis" style={{ fontSize: 22 }}>{trip.name}</h1>
           <span className="muted small">{trip.start_date && fmtDate(trip.start_date)}{trip.end_date && trip.end_date !== trip.start_date ? ` – ${fmtDate(trip.end_date)}` : ""}</span>
         </div>
+        <button className="icon-btn" aria-label={t("itinerary.editTrip")} style={{ color: "var(--text)" }} onClick={() => setEditTrip({ name: trip.name, start_date: trip.start_date || "", end_date: trip.end_date || "" })}><Icon name="edit" size={18} /></button>
         <button className="icon-btn" aria-label={t("trips.delete")} style={{ color: "var(--text-2)" }} onClick={async () => { if (confirm(t("trips.confirmDelete"))) { await deleteTrip(trip.id); router.replace("/trips"); } }}><Icon name="trash" size={18} /></button>
       </header>
 
@@ -245,6 +255,7 @@ function TripView({ id }) {
                       <span className="ellipsis" style={{ fontWeight: 600 }}>{st.transport ? "→ " : ""}{p ? placeName(p, lang) : "?"}</span>
                       {(s.notes || p?.city) && <span className="muted tiny ellipsis">{[s.notes, p?.city].filter(Boolean).join(" · ")}</span>}
                     </Link>
+                    <button className="icon-btn" aria-label={t("itinerary.editStep")} style={{ color: "var(--text-2)" }} onClick={() => setEditing(s)}><Icon name="edit" size={16} /></button>
                     <button className="icon-btn" aria-label={t("itinerary.deleteStep")} style={{ color: "var(--text-2)" }} onClick={() => confirm(t("itinerary.confirmDelete")) && deleteVisit(s.id)}><Icon name="trash" size={16} /></button>
                   </li>
                 );
@@ -256,6 +267,29 @@ function TripView({ id }) {
 
       <button className="btn btn-primary" onClick={() => setAdding(true)}><Icon name="plus" size={18} />{t("itinerary.addStep")}</button>
 
+      {editing && <StepEditor trip={trip} steps={steps} edit={editing} onClose={() => setEditing(null)} />}
+      {editTrip && (
+        <div className="dialog-backdrop" onClick={(e) => e.target === e.currentTarget && setEditTrip(null)}>
+          <div className="dialog" role="dialog" aria-label={t("itinerary.editTrip")}>
+            <h2>{t("itinerary.editTrip")}</h2>
+            <label className="field"><span className="label">{t("trips.name")}</span><input className="input" value={editTrip.name} onChange={(e) => setEditTrip({ ...editTrip, name: e.target.value })} /></label>
+            <div className="row gap-10">
+              <label className="field flex1"><span className="label">{t("trips.start")}</span><input className="input" type="date" value={editTrip.start_date} onChange={(e) => setEditTrip({ ...editTrip, start_date: e.target.value })} /></label>
+              <label className="field flex1"><span className="label">{t("trips.end")}</span><input className="input" type="date" value={editTrip.end_date} min={editTrip.start_date} onChange={(e) => setEditTrip({ ...editTrip, end_date: e.target.value })} /></label>
+            </div>
+            <div className="row gap-10">
+              <button className="btn btn-ghost flex1" onClick={() => setEditTrip(null)}>{t("visit.cancel")}</button>
+              <button className="btn btn-primary flex1" disabled={!editTrip.name.trim()} onClick={async () => {
+                const start = editTrip.start_date || null;
+                const end = editTrip.end_date && (!start || editTrip.end_date >= start) ? editTrip.end_date : start;
+                await put("trips", { ...trip, name: editTrip.name.trim().slice(0, 120), start_date: start, end_date: end });
+                setEditTrip(null);
+                toast(t("itinerary.tripUpdated"));
+              }}>{t("itinerary.saveTrip")}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {adding && <StepEditor trip={trip} steps={steps} onClose={() => { setAdding(false); if (params.get("step")) router.replace(`/trip?id=${id}`); }} />}
     </main>
   );

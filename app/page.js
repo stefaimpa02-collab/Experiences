@@ -37,9 +37,12 @@ export default function Home() {
     }
     setLocating(false);
   };
+  const [time, setTime] = useState("all"); // all | new | past
+  // tocco su una voce della legenda: solo quella; di nuovo: tutte e due
+  const toggleTime = (k) => setTime((cur) => (cur === k ? "all" : k));
   const mapRef = useRef(null);
   const router = useRouter();
-  const { data, stats, points, countries, routes, tracks } = useAtlas({ category, byTime: true });
+  const { data, stats, points, countries, routes, tracks } = useAtlas({ category, byTime: true, time });
 
   const place = data.places.find((p) => p.id === selected);
   const matches = useMemo(() => {
@@ -71,17 +74,14 @@ export default function Home() {
             initial={{ center: [12, 38], zoom: typeof window !== "undefined" && window.innerWidth < 500 ? 0.95 : 1.6 }}
             padding={{ top: 230, bottom: 110, left: 0, right: 0 }}
             onSelect={setSelected}
-            ariaLabel={t("home.title")}
+            ariaLabel={t("home.kicker")}
             me={here}
           />
         )}
         <div className="map-overlay-top">
           <div className="home-overlay col gap-12">
             <header className="row between">
-              <div className="col gap-4">
-                <span className="kicker">{t("home.kicker")}</span>
-                <h1>{t("home.title")}</h1>
-              </div>
+              <h1>{t("home.kicker")}</h1>
               <div className="row gap-8">
                 <div className="segmented" role="group" aria-label={t("settings.language")}>
                   <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
@@ -129,9 +129,10 @@ export default function Home() {
             <>
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
                 <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end", alignItems: "center" }}>
-                  <div className="globe-legend" aria-label={t("home.legend")}>
-                    <span><i style={{ background: "var(--future)" }} />{t("home.legendNew")}</span>
-                    <span><i style={{ background: "var(--accent)" }} />{t("home.legendPast")}</span>
+                  {/* legenda cliccabile: mostra solo i nuovi viaggi, solo i passati o entrambi */}
+                  <div className="globe-legend" role="group" aria-label={t("home.legend")}>
+                    <button type="button" aria-pressed={time !== "past"} className={time === "past" ? "off" : ""} onClick={() => toggleTime("new")}><i style={{ background: "var(--future)" }} />{t("home.legendNew")}</button>
+                    <button type="button" aria-pressed={time !== "new"} className={time === "new" ? "off" : ""} onClick={() => toggleTime("past")}><i style={{ background: "var(--accent)" }} />{t("home.legendPast")}</button>
                   </div>
                   <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
                   <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>

@@ -11,6 +11,18 @@ import { catColor, catIcon } from "@/lib/categories";
 import { localDay } from "@/lib/dates";
 import { sortSteps } from "@/lib/itinerary";
 
+// paesi del viaggio: dove si arriva (senza la partenza e gli aeroporti di scalo), con la bandiera
+const flag = (cc) => cc.toUpperCase().replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+function tripCountries(visits, placeMap, lang) {
+  const pick = (all) => [...new Set(visits.filter((v) => all || (v.details?.step !== "depart" && placeMap.get(v.place_id)?.category !== "airport"))
+    .map((v) => placeMap.get(v.place_id)?.country_code?.toUpperCase()).filter(Boolean))];
+  let codes = pick(false);
+  if (!codes.length) codes = pick(true);
+  let names;
+  try { names = new Intl.DisplayNames([lang], { type: "region" }); } catch { names = null; }
+  return codes.map((c) => `${flag(c)} ${names?.of(c) || c}`);
+}
+
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 
 function TripCard({ tr, today }) {
@@ -25,6 +37,7 @@ function TripCard({ tr, today }) {
       <span className="cat-icon" style={{ background: upcoming ? "rgba(92,203,122,.14)" : "var(--accent-soft)", color }}><Icon name="suitcase" size={20} /></span>
       <span className="col flex1 min0 gap-4">
         <span className="ellipsis" style={{ fontWeight: 600 }}>{tr.name}</span>
+        {tr.countries.length > 0 && <span className="small ellipsis" style={{ color: "var(--text)" }}>{tr.countries.join(" · ")}</span>}
         <span className="muted tiny">{tr.start ? fmtDate(tr.start) : t("trips.noDates")}{tr.end && tr.end !== tr.start ? ` – ${fmtDate(tr.end)}` : ""}</span>
         <span className="row gap-6 tiny muted" style={{ alignItems: "center" }}>
           {cats.map((c) => <span key={c} style={{ color: catColor(c), display: "inline-flex" }}><Icon name={catIcon(c)} size={13} /></span>)}
@@ -53,13 +66,13 @@ export default function Trips() {
       const start = tr.start_date || vs[0]?.visited_on || "";
       const end = tr.end_date || vs[vs.length - 1]?.visited_on || start;
       const places = [...new Set(vs.map((v) => v.place_id))].map((id) => placeMap.get(id)).filter(Boolean);
-      return { ...tr, visits: vs, routes: rs, places, start, end };
+      return { ...tr, visits: vs, routes: rs, places, start, end, countries: tripCountries(vs, placeMap, lang) };
     });
     return {
       upcoming: all.filter((tr) => !tr.end || tr.end >= today).sort((a, b) => (a.start || "9").localeCompare(b.start || "9")),
       past: all.filter((tr) => tr.end && tr.end < today).sort((a, b) => b.start.localeCompare(a.start)),
     };
-  }, [data.trips, data.visits, data.routes, placeMap, today]);
+  }, [data.trips, data.visits, data.routes, placeMap, today, lang]);
 
   // obiettivi ancora da raggiungere e lista dei desideri
   const goals = useMemo(() => data.goals.filter((g) => !g.done).sort((a, b) => (a.due_date || "9").localeCompare(b.due_date || "9")), [data.goals]);

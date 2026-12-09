@@ -41,7 +41,7 @@ const nextConfig = {
   agentRules: false,
   poweredByHeader: false,
   // Permette di aprire il server di sviluppo dal telefono sulla stessa Wi-Fi (solo `npm run dev`)
-  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '*.local'],
+  allowedDevOrigins: ['127.0.0.1', '192.168.*.*', '10.*.*.*', '*.local'], // 127.0.0.1: prove con dati separati da localhost
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

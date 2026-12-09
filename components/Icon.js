@@ -53,6 +53,7 @@ const PATHS = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   train: <><rect x="6" y="3" width="12" height="13" rx="3" /><path d="M6 10h12M9 19l-2 2M15 19l2 2" /><circle cx="9.5" cy="13" r=".6" /><circle cx="14.5" cy="13" r=".6" /></>,
   ship: <><path d="M3 15l2 5h14l2-5z" /><path d="M6 15V9h12v6M12 9V4M9 6h6" /></>,
+  edit: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>,
   suitcase: <><rect x="4" y="7" width="16" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 12h16" /></>,
 };
 

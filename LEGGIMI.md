@@ -93,6 +93,7 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **2.2** – **Viaggi in tre schede**: Nuovi viaggi (in programma o in corso, con conto alla rovescia, in verde), Passati (con Percorsi ed esperienze fuori da un viaggio), Obiettivi (obiettivi da raggiungere e lista dei desideri). Ogni viaggio è una scheda compatta che apre `/trip`; il cestino del viaggio è dentro `/trip`
 - **2.2** – **Globo per data**: pin e tratte verdi (`#5CCB7A`, variabile `--future`) per i viaggi in programma, arancioni per quelli passati, con legenda (`useAtlas({ byTime: true })`). La pagina Mappa resta colorata per categoria
 - **2.2** – **Nuova o passata in base alla data**: in *Nuova esperienza* una data futura vuol dire "In programma" (niente stelle e prezzo, pulsante "Salva in programma"); stessa etichetta nelle tappe dei viaggi. Le esperienze in programma non contano in paesi, città, statistiche e badge finché la data non arriva (`isPlanned`/`pastVisits` in `lib/stats.js`; `allByPlace` per le schede dei luoghi). Nessuna modifica al database
+- **2.2** – **Sicurezza**: intestazione *Content-Security-Policy* in `next.config.mjs` (l'app parla solo con sé stessa, Supabase, OpenFreeMap, Nominatim, Photon, Overpass e OSRM: **se aggiungi un servizio esterno va aggiunto lì**); l'import di un backup accetta solo foto contenute nel file (`data:image/...`), niente indirizzi esterni
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

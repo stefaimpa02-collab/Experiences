@@ -29,18 +29,25 @@ function MapScreen() {
   const router = useRouter();
   const { data, stats, points, countries, routes, tracks, years } = useAtlas({ category, year, minRating: Number(minRating), byTime: true, pinsByTime: false, time });
 
-  // punto di partenza: il luogo richiesto, altrimenti l'ultima visita
+  // punto di partenza: il luogo richiesto, altrimenti tutti i tuoi luoghi (e percorsi) in un colpo d'occhio
   const initial = useMemo(() => {
     if (!data.ready) return null;
-    const id = params.get("place") || data.visits[0]?.place_id;
-    const p = data.places.find((x) => x.id === id) || data.places[0];
-    const r = data.routes[0]?.points?.[0];
-    return p ? { center: [p.lng, p.lat], zoom: 12 } : r ? { center: [r[0], r[1]], zoom: 10 } : { center: [12, 42], zoom: 4 };
+    const id = params.get("place");
+    const p = id && data.places.find((x) => x.id === id);
+    if (p) return { center: [p.lng, p.lat], zoom: 12 };
+    const pts = [...data.places.filter((x) => x.lat != null).map((x) => [x.lng, x.lat]), ...data.routes.map((r) => r.points?.[0]).filter(Boolean)];
+    if (!pts.length) return { center: [12, 42], zoom: 4 };
+    if (pts.length === 1) return { center: [pts[0][0], pts[0][1]], zoom: 11 };
+    const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+    return { bounds: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], center: [12, 42], zoom: 4 };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.ready]);
 
   const place = data.places.find((p) => p.id === selected);
-  const visibleCount = view ? points.filter((p) => view.bounds.contains([p.lng, p.lat])).length : points.length;
+  // stessi conti della home: luoghi già visitati; quelli in programma a parte (i desideri non contano)
+  const inView = view ? points.filter((p) => view.bounds.contains([p.lng, p.lat])) : points;
+  const visibleCount = inView.filter((p) => p.past).length;
+  const plannedCount = inView.filter((p) => p.planned && !p.past).length;
 
   const [here, setHere] = useState(null);
   const locate = async () => {
@@ -68,7 +75,7 @@ function MapScreen() {
             <div className="searchbox flex1" style={{ color: "var(--text)" }}>
               <Icon name="pin" size={16} />
               <span style={{ fontWeight: 500 }}>{t("nav.map")}</span>
-              <span className="muted tiny" style={{ marginLeft: "auto" }}>{visibleCount === 1 ? t("map.onePlace") : t("map.placesCount", { n: visibleCount })}</span>
+              <span className="muted tiny" style={{ marginLeft: "auto" }}>{visibleCount === 1 ? t("map.onePlace") : t("map.placesCount", { n: visibleCount })}{plannedCount ? ` · ${t("map.plannedCount", { n: plannedCount })}` : ""}</span>
             </div>
             <button className="icon-btn boxed" aria-label={t("map.minRating")} aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}>
               <Icon name="filter" size={18} />

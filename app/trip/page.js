@@ -152,7 +152,7 @@ function StepEditor({ trip, steps, onClose, edit = null }) {
                   ))}
                   {results.map((r, i) => (
                     <button key={r.external_id || i} className="result" onClick={() => setPlace(fromResult(r))}>
-                      <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || r.display}</span><span className="muted tiny ellipsis">{r.display}</span></span>
+                      <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || r.display}</span><span className="muted tiny clamp2">{r.display?.startsWith((r.name || "") + ", ") ? r.display.slice(r.name.length + 2) : r.display}</span></span>
                     </button>
                   ))}
                   {searching && <div className="result muted small">{t("visit.searching")}</div>}

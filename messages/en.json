@@ -70,7 +70,8 @@
     "onePlace": "1 place",
     "placesCount": "{n} places",
     "wish": "Wishlist",
-    "wishlistPin": "On your wishlist"
+    "wishlistPin": "On your wishlist",
+    "plannedCount": "{n} planned"
   },
   "place": {
     "visits": "Visits",
@@ -137,7 +138,11 @@
     "routePlan": "By stops",
     "routePlanHint": "Up to 10 stops: the road is rebuilt for you",
     "routeImportHint": "GPX, KML or GeoJSON file from another app",
-    "pastShort": "Done"
+    "pastShort": "Done",
+    "confirmLeave": "Leave without saving? What you've entered will be lost.",
+    "orSingle": "or add a single experience",
+    "moreCats": "More ({n})",
+    "addDetails": "Add details (with whom, price, trip…)"
   },
   "details": {
     "iata": "IATA code",
@@ -605,7 +610,8 @@
     "updated": "Stop updated",
     "editTrip": "Edit trip",
     "saveTrip": "Save trip",
-    "tripUpdated": "Trip updated"
+    "tripUpdated": "Trip updated",
+    "newTripShort": "Multi-stop trip"
   },
   "tour": {
     "welcomeKicker": "Welcome to Experiences",
@@ -644,6 +650,7 @@
     "first3Note": "E.g. 30 countries by 2028",
     "firstCta": "Add my first experience",
     "later": "Later",
-    "replay": "Replay the tutorial"
+    "replay": "Replay the tutorial",
+    "allDone": "Start exploring"
   }
 }

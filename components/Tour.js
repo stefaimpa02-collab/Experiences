@@ -38,7 +38,7 @@ function rectFor(step) {
   return { left: r.left - PAD, top: r.top - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2, round: step.round };
 }
 
-export default function Tour({ name, hasPlaces, hasGoals, onClose }) {
+export default function Tour({ name, hasPlaces, hasTrips = false, hasGoals, onClose }) {
   const { t } = useI18n();
   const [step, setStep] = useState(-1); // -1 benvenuto, 0..5 passaggi, 6 primi passi
   const [rect, setRect] = useState(null);
@@ -102,7 +102,7 @@ export default function Tour({ name, hasPlaces, hasGoals, onClose }) {
   if (step >= STEPS.length) {
     const items = [
       { href: "/add", icon: "plus", key: "first1", done: hasPlaces },
-      { href: "/trip?new=1", icon: "suitcase", key: "first2", done: false },
+      { href: "/trip?new=1", icon: "suitcase", key: "first2", done: hasTrips },
       { href: "/trips?tab=goals", icon: "flag", key: "first3", done: hasGoals },
     ];
     return (
@@ -121,7 +121,13 @@ export default function Tour({ name, hasPlaces, hasGoals, onClose }) {
               </Link>
             ))}
           </div>
-          <Link ref={nextRef} href="/add" className="btn btn-primary btn-lg" onClick={finish}>{t("tour.firstCta")}</Link>
+          {/* il pulsante grande propone il primo passo non ancora fatto */}
+          {(() => {
+            const next = items.find((it) => !it.done);
+            return next
+              ? <Link ref={nextRef} href={next.href} className="btn btn-primary btn-lg" onClick={finish}>{t(`tour.${next.key}`)}</Link>
+              : <button ref={nextRef} className="btn btn-primary btn-lg" onClick={finish}>{t("tour.allDone")}</button>;
+          })()}
           <button className="link-btn" style={{ alignSelf: "center", color: "var(--text-2)", height: 36 }} onClick={finish}>{t("tour.later")}</button>
         </div>
       </div>

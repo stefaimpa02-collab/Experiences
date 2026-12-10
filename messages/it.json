@@ -70,7 +70,8 @@
     "onePlace": "1 luogo",
     "placesCount": "{n} luoghi",
     "wish": "Desideri",
-    "wishlistPin": "Nella lista dei desideri"
+    "wishlistPin": "Nella lista dei desideri",
+    "plannedCount": "{n} in programma"
   },
   "place": {
     "visits": "Visite",
@@ -137,7 +138,11 @@
     "routePlan": "Per punti",
     "routePlanHint": "Fino a 10 tappe: la strada si ricostruisce da sola",
     "routeImportHint": "File GPX, KML o GeoJSON da un'altra app",
-    "pastShort": "Già fatta"
+    "pastShort": "Già fatta",
+    "confirmLeave": "Vuoi uscire senza salvare? Quello che hai inserito andrà perso.",
+    "orSingle": "oppure aggiungi una singola esperienza",
+    "moreCats": "Altre ({n})",
+    "addDetails": "Aggiungi dettagli (con chi, prezzo, viaggio…)"
   },
   "details": {
     "iata": "Codice IATA",
@@ -605,7 +610,8 @@
     "updated": "Tappa aggiornata",
     "editTrip": "Modifica viaggio",
     "saveTrip": "Salva viaggio",
-    "tripUpdated": "Viaggio aggiornato"
+    "tripUpdated": "Viaggio aggiornato",
+    "newTripShort": "Viaggio a tappe"
   },
   "tour": {
     "welcomeKicker": "Benvenuto in Experiences",
@@ -644,6 +650,7 @@
     "first3Note": "Es. 30 paesi entro il 2028",
     "firstCta": "Aggiungi la prima esperienza",
     "later": "Più tardi",
-    "replay": "Rivedi il tutorial"
+    "replay": "Rivedi il tutorial",
+    "allDone": "Inizia a esplorare"
   }
 }

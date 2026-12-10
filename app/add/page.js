@@ -26,6 +26,9 @@ function fromResult(r) {
   };
 }
 
+// categorie mostrate subito (le altre con "Altre")
+const MAIN_CATS = ["restaurant", "pub", "cafe", "museum", "experience", "nature", "other"];
+
 function AddVisit() {
   const params = useSearchParams();
   const router = useRouter();
@@ -54,6 +57,8 @@ function AddVisit() {
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const trackRef = useRef(null);
+  const [allCats, setAllCats] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(!!params.get("trip")); // dettagli facoltativi
   const [routeMenu, setRouteMenu] = useState(false); // scelta: registra, per punti, importa
   const [importing, setImporting] = useState(false);
   const importTrack = async (file) => {
@@ -182,6 +187,9 @@ function AddVisit() {
   };
 
   const fields = wishMode ? [] : DETAIL_FIELDS[category] || [];
+  // qualcosa è già compilato? allora la X chiede conferma prima di perdere tutto
+  const dirty = !!(place || notes.trim() || rating || photos.length || withWhom.trim() || price || newTrip.trim() || Object.values(details).some((v) => v?.trim?.()));
+  const close = () => { if (!dirty || confirm(t("visit.confirmLeave"))) router.back(); };
   // in base alla data: nuova esperienza (in programma) o esperienza passata
   const planned = !wishMode && (date || today()) > today();
   const color = catColor(category);
@@ -189,9 +197,19 @@ function AddVisit() {
   return (
     <main className="screen no-nav">
       <header className="topbar">
-        <button className="icon-btn" aria-label={t("visit.close")} onClick={() => router.back()}><Icon name="close" /></button>
+        <button className="icon-btn" aria-label={t("visit.close")} onClick={close}><Icon name="close" /></button>
         <h1 style={{ fontSize: 20 }}>{wishMode ? t("visit.newWish") : t("visit.new")}</h1>
       </header>
+
+      {!wishMode && (
+        <div className="col gap-6">
+          <div className="row gap-8">
+            <button type="button" className="btn btn-ghost btn-small flex1" onClick={() => router.push("/trip?new=1")}><Icon name="suitcase" size={16} />{t("itinerary.newTripShort")}</button>
+            <button type="button" className="btn btn-ghost btn-small flex1" onClick={() => setRouteMenu(true)}><Icon name="route" size={16} />{t("visit.routeTitle")}</button>
+          </div>
+          <span className="tiny muted" style={{ textAlign: "center" }}>{t("visit.orSingle")}</span>
+        </div>
+      )}
 
       <div className="field">
         <span className="label">{t("visit.place")}</span>
@@ -232,7 +250,7 @@ function AddVisit() {
                   return (
                     <button key={r.external_id || i} className="result" onClick={() => choose(fromResult(r))}>
                       <span className="cat-icon" style={{ background: "#12233A", color: catColor(c) }}><Icon name={catIcon(c)} size={18} /></span>
-                      <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || r.display}</span><span className="muted tiny ellipsis">{r.display}</span></span>
+                      <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || r.display}</span><span className="muted tiny clamp2">{r.display?.startsWith((r.name || "") + ", ") ? r.display.slice(r.name.length + 2) : r.display}</span></span>
                     </button>
                   );
                 })}
@@ -255,16 +273,15 @@ function AddVisit() {
       <fieldset>
         <legend className="label">{t("visit.category")}</legend>
         <div className="chips wrap">
-          {!wishMode && (
-            <>
-              <button type="button" className="chip trip" onClick={() => router.push("/trip?new=1")}><Icon name="suitcase" size={14} />{t("itinerary.category")}</button>
-              <button type="button" className="chip trip" onClick={() => setRouteMenu(true)}><Icon name="route" size={14} />{t("visit.route")}</button>
-            </>
-          )}
-          {allCategories(data.categories).map((c) => (
+          {/* le più usate, più quella scelta; le altre dietro "Altre" */}
+          {allCategories(data.categories).filter((c) => allCats || MAIN_CATS.includes(c) || c === category).map((c) => (
             <button key={c} type="button" className="chip accent" aria-pressed={category === c} onClick={() => setCategory(c)}>{catLabel(c, t)}</button>
           ))}
-          <Link href="/categories" className="chip" style={{ borderStyle: "dashed" }}><Icon name="plus" size={14} />{t("catMgmt.new")}</Link>
+          {allCats ? (
+            <Link href="/categories" className="chip" style={{ borderStyle: "dashed" }}><Icon name="plus" size={14} />{t("catMgmt.new")}</Link>
+          ) : (
+            <button type="button" className="chip" style={{ borderStyle: "dashed" }} onClick={() => setAllCats(true)}>{t("visit.moreCats", { n: allCategories(data.categories).filter((c) => !MAIN_CATS.includes(c) && c !== category).length })}</button>
+          )}
         </div>
       </fieldset>
 
@@ -294,6 +311,13 @@ function AddVisit() {
             </div>
           )}
 
+          {/* facoltativi: dettagli della categoria, con chi, prezzo, viaggio */}
+          {!moreOpen ? (
+            <button type="button" className="btn btn-ghost btn-small" style={{ alignSelf: "flex-start" }} onClick={() => setMoreOpen(true)} aria-expanded="false">
+              <Icon name="plus" size={16} />{t("visit.addDetails")}
+            </button>
+          ) : (
+            <div className="col gap-12">
           {fields.length > 0 && (
             <div className="details-box">
               <span className="eyebrow" style={{ color }}>{t("visit.details", { category: catLabel(category, t) })}</span>
@@ -332,6 +356,9 @@ function AddVisit() {
               <span className="label">{t("visit.newTripName")}</span>
               <input className="input" value={newTrip} onChange={(e) => setNewTrip(e.target.value)} autoFocus />
             </label>
+          )}
+
+            </div>
           )}
 
           <label className="field">

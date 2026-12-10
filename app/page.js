@@ -11,6 +11,7 @@ import { currentPosition } from "@/lib/geo";
 import { toast } from "@/components/Toast";
 import CategoryChips from "@/components/CategoryChips";
 import Tour from "@/components/Tour";
+import { localDay } from "@/lib/dates";
 import TimeLegend from "@/components/TimeLegend";
 import Icon from "@/components/Icon";
 import { placeName, useI18n } from "@/lib/i18n";
@@ -140,7 +141,7 @@ export default function Home() {
       </main>
       <BottomNav />
       {settings._loaded && !settings.tourDone && data.ready && !place && !here && (
-        <Tour name={settings.firstName} hasPlaces={stats.visited.length > 0} hasGoals={data.goals.length > 0} />
+        <Tour name={settings.firstName} hasPlaces={stats.visited.length > 0} hasTrips={data.trips.some((tr) => (tr.end_date || tr.start_date || "") >= localDay())} hasGoals={data.goals.length > 0} />
       )}
     </>
   );

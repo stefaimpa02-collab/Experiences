@@ -84,13 +84,21 @@ const MapView = forwardRef(function MapView(
       const map = new maplibregl.Map({
         container: el.current,
         style: STYLE,
-        center: initial.center,
-        zoom: initial.zoom,
+        // initial.bounds: inquadra tutti i luoghi; altrimenti centro e zoom
+        ...(initial.bounds ? { bounds: initial.bounds, fitBoundsOptions: { padding: 70, maxZoom: 12 } } : { center: initial.center, zoom: initial.zoom }),
         attributionControl: { compact: true },
         maxPitch: 60,
       });
       if (padding) map.setPadding(padding);
       mapRef.current = map;
+      // crediti della mappa: solo la "i" (si aprono toccandola) e sempre sopra i pannelli in basso della pagina
+      map.once("load", () => el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
+      const overlay = el.current.parentElement?.querySelector(".map-overlay-bottom");
+      if (overlay && "ResizeObserver" in window) {
+        const ro = new ResizeObserver(() => el.current?.style.setProperty("--ov-b", overlay.offsetHeight + "px"));
+        ro.observe(overlay);
+        map.once("remove", () => ro.disconnect());
+      }
       if (process.env.NODE_ENV !== "production") window.__map = map;
       map.on("error", (e) => console.warn("[map]", e.error?.message || e));
 

@@ -26,10 +26,23 @@ function RegistrationGate({ children }) {
   return null;
 }
 
+// Tema scelto nelle Impostazioni: <html data-theme="sky"> per il design D, niente per quello scuro
+function ThemeSync() {
+  const s = useSettings();
+  useEffect(() => {
+    if (!s._loaded) return;
+    const sky = s.theme === "sky";
+    document.documentElement.dataset.theme = sky ? "sky" : "dark";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sky ? "#EEF4FB" : "#0E1726");
+  }, [s._loaded, s.theme]);
+  return null;
+}
+
 export default function Providers({ children }) {
   useEffect(() => { startSync(); }, []);
   return (
     <I18nProvider>
+      <ThemeSync />
       <RegistrationGate>{children}</RegistrationGate>
       <Toaster />
     </I18nProvider>

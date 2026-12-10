@@ -305,7 +305,10 @@
     "signOutLocalNote": "Senza account nel cloud, uscendo si cancellano i dati di questo dispositivo.",
     "privacy": "Informativa privacy",
     "terms": "Termini d'uso",
-    "legalUpdated": "Ultimo aggiornamento: {date}"
+    "legalUpdated": "Ultimo aggiornamento: {date}",
+    "theme": "Tema",
+    "themeDark": "Scuro",
+    "themeSky": "Cielo"
   },
   "account": {
     "title": "Account",

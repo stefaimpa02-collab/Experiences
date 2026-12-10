@@ -85,7 +85,7 @@ export default function HereSheet({ here, onClose }) {
       <div className="here-list">
         {mine.map(({ p, dist, n }) => (
           <button key={p.id} className="here-item" disabled={busy} onClick={() => go({ id: p.id })}>
-            <span className="cat-icon" style={{ background: "#12233A", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
+            <span className="cat-icon" style={{ background: "var(--chip-bg)", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
             <span className="col flex1 min0">
               <span className="ellipsis" style={{ fontWeight: 600 }}>{placeName(p, lang)}</span>
               <span className="tiny" style={{ color: "var(--accent)" }}>{n ? t("here.beenN", { n }) : t("here.inAtlas")} · {fmtDist(dist)}</span>
@@ -98,7 +98,7 @@ export default function HereSheet({ here, onClose }) {
           const c = guessCategory(x);
           return (
             <button key={x.external_id} className="here-item" disabled={busy} onClick={() => pickOsm(x)}>
-              <span className="cat-icon" style={{ background: "#12233A", color: catColor(c) }}><Icon name={catIcon(c)} size={18} /></span>
+              <span className="cat-icon" style={{ background: "var(--chip-bg)", color: catColor(c) }}><Icon name={catIcon(c)} size={18} /></span>
               <span className="col flex1 min0">
                 <span className="ellipsis" style={{ fontWeight: 600 }}>{x.name}</span>
                 <span className="tiny muted">{catLabel(c, t)} · {fmtDist(x.dist)}</span>
@@ -108,7 +108,7 @@ export default function HereSheet({ here, onClose }) {
           );
         })}
         <button className="here-item" disabled={busy} onClick={pickPoint}>
-          <span className="cat-icon" style={{ background: "#12233A", color: "var(--accent-2)" }}><Icon name="locate" size={18} /></span>
+          <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "var(--accent-2)" }}><Icon name="locate" size={18} /></span>
           <span className="col flex1 min0">
             <span style={{ fontWeight: 600 }}>{t("here.thisPoint")}</span>
             <span className="tiny muted">{t("here.thisPointNote")}</span>

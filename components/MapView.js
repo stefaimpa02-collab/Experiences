@@ -5,8 +5,22 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { WISH_COLOR, catColor } from "@/lib/categories";
 import { greatCircle } from "@/lib/geo";
 import { routeColor } from "@/lib/routes";
+import { useSettings } from "@/lib/settings";
 
 const STYLE = "https://tiles.openfreemap.org/styles/dark";
+const STYLE_LIGHT = "https://tiles.openfreemap.org/styles/positron"; // mappa piatta col tema chiaro
+// tema D: il globo scuro diventa blu (oceano) con terre azzurre
+function skyGlobe(map) {
+  for (const l of map.getStyle()?.layers || []) {
+    try {
+      if (l.type === "background") map.setPaintProperty(l.id, "background-color", "#5B7FAE");
+      else if (l.type === "fill" && /water|ocean/.test(l.id)) map.setPaintProperty(l.id, "fill-color", "#2E4F7C");
+      else if (l.type === "line" && /water/.test(l.id)) map.setPaintProperty(l.id, "line-color", "#2E4F7C");
+      else if (l.type === "fill" && /land|park|wood|grass|residential/.test(l.id)) map.setPaintProperty(l.id, "fill-opacity", 0.15);
+      else if (l.type === "symbol" && l.layout?.["text-field"]) { map.setPaintProperty(l.id, "text-color", "#EAF2FF"); map.setPaintProperty(l.id, "text-halo-color", "rgba(36, 63, 102, .55)"); }
+    } catch {}
+  }
+}
 const EMPTY = { type: "FeatureCollection", features: [] };
 
 function placesGeoJSON(points) {
@@ -41,6 +55,8 @@ const MapView = forwardRef(function MapView(
   { points = [], countries = null, routes = [], tracks = [], waypoints = [], me = null, onSelectTrack, initial = { center: [12, 42], zoom: 1.6 }, padding = null, autoRotate = false, onSelect, onPick, pickMarker, onMove, ariaLabel, flat = false, minZoom = 0 },
   ref
 ) {
+  const { theme } = useSettings();
+  const sky = theme === "sky";
   const el = useRef(null);
   const mapRef = useRef(null);
   const libRef = useRef(null);
@@ -83,7 +99,7 @@ const MapView = forwardRef(function MapView(
       libRef.current = maplibregl;
       const map = new maplibregl.Map({
         container: el.current,
-        style: STYLE,
+        style: sky && flat ? STYLE_LIGHT : STYLE,
         // initial.bounds: inquadra tutti i luoghi; altrimenti centro e zoom
         ...(initial.bounds ? { bounds: initial.bounds, fitBoundsOptions: { padding: 70, maxZoom: 12 } } : { center: initial.center, zoom: initial.zoom }),
         attributionControl: false,
@@ -108,6 +124,7 @@ const MapView = forwardRef(function MapView(
       map.on("style.load", () => {
         // flat: carta piatta (Mappa); altrimenti il globo della home
         if (flat) { map.setProjection({ type: "mercator" }); return; }
+        if (sky) skyGlobe(map);
         map.setProjection({ type: "globe" });
         try {
           map.setSky({ "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0] });
@@ -201,7 +218,7 @@ const MapView = forwardRef(function MapView(
       ready.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sky]); // cambiando tema la mappa si ricrea con i colori giusti
 
   useEffect(applyData, [points, countries, routes, tracks, waypoints]);
 

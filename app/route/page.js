@@ -129,7 +129,7 @@ function RouteScreen() {
       {!editing || !form ? (
         <>
           <div className="col gap-6">
-            <span className="pill" style={{ background: "#12233A", color, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name={routeIcon(route.type)} size={14} />{t("routes.types." + route.type)}</span>
+            <span className="pill" style={{ background: "var(--chip-bg)", color, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name={routeIcon(route.type)} size={14} />{t("routes.types." + route.type)}</span>
             <h1 style={{ fontSize: 24 }}>{route.name || t("routes.untitled")}</h1>
             <span className="muted small">{[fmtDate(route.date), trip?.name, route.source === "gps" ? t("routes.fromGps") : route.source === "import" ? t("routes.fromFile") : route.source === "plan" ? t("routes.fromPlan") : ""].filter(Boolean).join(" · ")}</span>
           </div>

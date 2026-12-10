@@ -61,7 +61,7 @@ export default function Home() {
 
   return (
     <>
-      <main className="map-screen">
+      <main className="map-screen globe-screen">
         {data.ready && (
           <MapView
             ref={mapRef}
@@ -103,7 +103,7 @@ export default function Home() {
                   {matches.length === 0 && <div className="result muted small">{t("home.noResults")}</div>}
                   {matches.map((p) => (
                     <button key={p.id} className="result" onClick={() => choose(p)}>
-                      <span className="cat-icon" style={{ background: "#12233A", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
+                      <span className="cat-icon" style={{ background: "var(--chip-bg)", color: catColor(p.category) }}><Icon name={catIcon(p.category)} size={18} /></span>
                       <span className="col min0">
                         <span className="ellipsis" style={{ fontWeight: 600 }}>{placeName(p, lang)}</span>
                         <span className="muted tiny">{[p.city, p.country].filter(Boolean).join(", ")}</span>
@@ -130,8 +130,8 @@ export default function Home() {
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
                 <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end", alignItems: "center" }}>
                   <TimeLegend value={time} onChange={setTime} />
-                  <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
-                  <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "rgba(21,35,58,.92)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>
+                  <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "var(--glass)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
+                  <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "var(--glass)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>
                 </div>
               )}
               <CategoryChips value={category} onChange={setCategory} />

@@ -145,7 +145,7 @@ function Plan() {
             <ol className="col gap-4" style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 150, overflowY: "auto" }}>
               {wps.map((w, i) => (
                 <li key={i} className="row gap-8 small">
-                  <span className="num" style={{ width: 24, height: 24, borderRadius: 12, background: "#F4F1E8", color: "#0B1320", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flex: "none" }}>{i + 1}</span>
+                  <span className="num" style={{ width: 24, height: 24, borderRadius: 12, background: "var(--text)", color: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, flex: "none" }}>{i + 1}</span>
                   <span className="flex1 ellipsis">{w.name || `${w.lat.toFixed(4)}, ${w.lng.toFixed(4)}`}</span>
                   {i > 0 && <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label={t("plan.moveUp")} onClick={() => moveUp(i)}><Icon name="back" size={14} style={{ transform: "rotate(90deg)" }} /></button>}
                   <button className="icon-btn" style={{ width: 32, height: 32, color: "var(--text-2)" }} aria-label={t("plan.remove")} onClick={() => removeAt(i)}><Icon name="close" size={14} /></button>

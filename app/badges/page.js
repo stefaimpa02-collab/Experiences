@@ -28,7 +28,7 @@ export default function Badges() {
         </header>
 
         {latest && (
-          <div className="card row gap-12" style={{ border: "1px solid var(--gold)", background: "#1D2633" }}>
+          <div className="card row gap-12" style={{ border: "1px solid var(--gold)", background: "var(--surface)" }}>
             <div className="medal" style={{ background: "var(--gold)" }}><Icon name="medal" size={26} /></div>
             <div className="col gap-4">
               <span className="eyebrow" style={{ color: "var(--gold)" }}>{t("badges.justUnlocked")}</span>

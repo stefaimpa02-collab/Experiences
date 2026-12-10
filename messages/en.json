@@ -305,7 +305,10 @@
     "signOutLocalNote": "Without a cloud account, signing out deletes the data on this device.",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "legalUpdated": "Last updated: {date}"
+    "legalUpdated": "Last updated: {date}",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeSky": "Sky"
   },
   "account": {
     "title": "Account",

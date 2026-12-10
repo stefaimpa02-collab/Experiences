@@ -137,7 +137,7 @@ function Lists() {
                   <span className="tiny muted ellipsis">{r.sub}</span>
                 </span>
                 <span className="num" style={{ fontSize: 16 }}>{r.countLabel || fmtNum(r.count)}</span>
-                <span style={{ color: "#7F91A8" }}><Icon name="chevron" size={16} /></span>
+                <span style={{ color: "var(--placeholder)" }}><Icon name="chevron" size={16} /></span>
               </>
             );
             return (

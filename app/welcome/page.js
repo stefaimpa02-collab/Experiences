@@ -188,11 +188,11 @@ export default function Welcome() {
               <label className="row gap-8 tiny muted"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} style={{ accentColor: "var(--accent)" }} />{t("auth.showPassword")}</label>
             </>
           )}
-          <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
+          <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "var(--text-3)", paddingTop: 2 }}>
             <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "var(--accent)" }} />
             <span>{t("auth.ageConfirm")}</span>
           </label>
-          <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "#C9D4E3", paddingTop: 2 }}>
+          <label className="row gap-10 small" style={{ alignItems: "flex-start", lineHeight: 1.4, color: "var(--text-3)", paddingTop: 2 }}>
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} style={{ width: 20, height: 20, margin: 0, flex: "none", accentColor: "var(--accent)" }} />
             <span>{t("auth.acceptTerms")}</span>
           </label>

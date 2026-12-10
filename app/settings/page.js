@@ -115,6 +115,14 @@ export default function Settings() {
       <section className="col gap-8">
         <span className="section-label">{t("settings.prefs")}</span>
         <div className="list-card">
+          {/* tema: scuro (quello di sempre) o D · Spazio e cielo (chiaro) */}
+          <div className="list-row">
+            <span className="flex1">{t("settings.theme")}</span>
+            <div className="segmented" role="group" aria-label={t("settings.theme")}>
+              <button aria-pressed={s.theme !== "sky"} onClick={() => updateSettings({ theme: "dark" })}>{t("settings.themeDark")}</button>
+              <button aria-pressed={s.theme === "sky"} onClick={() => updateSettings({ theme: "sky" })}>{t("settings.themeSky")}</button>
+            </div>
+          </div>
           <label className="list-row">
             <span className="flex1">{t("settings.distance")}</span>
             <select className="input" style={{ width: "auto", height: 36, border: 0, background: "transparent", color: "var(--text-2)" }} value={s.units} onChange={(e) => updateSettings({ units: e.target.value })}>
@@ -159,7 +167,7 @@ export default function Settings() {
         <Link href="/privacy" className="link-btn">{t("settings.privacy")}</Link>{" · "}
         <Link href="/terms" className="link-btn">{t("settings.terms")}</Link>
       </p>
-      <p className="signature">Experiences 2.3 · <em>S.I.</em></p>
+      <p className="signature">Experiences 2.4 · <em>S.I.</em></p>
     </main>
   );
 }

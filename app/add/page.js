@@ -249,7 +249,7 @@ function AddVisit() {
                   const c = guessCategory(r);
                   return (
                     <button key={r.external_id || i} className="result" onClick={() => choose(fromResult(r))}>
-                      <span className="cat-icon" style={{ background: "#12233A", color: catColor(c) }}><Icon name={catIcon(c)} size={18} /></span>
+                      <span className="cat-icon" style={{ background: "var(--chip-bg)", color: catColor(c) }}><Icon name={catIcon(c)} size={18} /></span>
                       <span className="col min0 flex1"><span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || r.display}</span><span className="muted tiny clamp2">{r.display?.startsWith((r.name || "") + ", ") ? r.display.slice(r.name.length + 2) : r.display}</span></span>
                     </button>
                   );
@@ -402,11 +402,11 @@ function AddVisit() {
               <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("visit.routeRecord")}</span><span className="tiny muted">{t("visit.routeRecordHint")}</span></span>
             </Link>
             <Link href="/routes/plan" className="card row gap-12" style={{ color: "var(--text)" }}>
-              <span className="cat-icon" style={{ background: "#12233A", color: "#7AA7FF" }}><Icon name="pin" size={18} /></span>
+              <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "#7AA7FF" }}><Icon name="pin" size={18} /></span>
               <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("visit.routePlan")}</span><span className="tiny muted">{t("visit.routePlanHint")}</span></span>
             </Link>
             <button type="button" className="card row gap-12" disabled={importing} onClick={() => trackRef.current?.click()} style={{ color: "var(--text)", textAlign: "left", width: "100%" }}>
-              <span className="cat-icon" style={{ background: "#12233A", color: "#6CC08B" }}><Icon name="upload" size={18} /></span>
+              <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "#6CC08B" }}><Icon name="upload" size={18} /></span>
               <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{importing ? t("routes.reading") : t("routes.import")}</span><span className="tiny muted">{t("visit.routeImportHint")}</span></span>
             </button>
             <input ref={trackRef} type="file" accept=".gpx,.kml,.geojson,.json,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden onChange={(e) => { importTrack(e.target.files?.[0]); e.target.value = ""; }} />

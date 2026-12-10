@@ -80,7 +80,7 @@ export default function Categories() {
         )}
       </section>
 
-      <form className="card col gap-12" style={{ background: "#13202F", border: "1px dashed var(--accent)", borderRadius: 18 }} onSubmit={save}>
+      <form className="card col gap-12" style={{ background: "var(--details-bg)", border: "1px dashed var(--accent)", borderRadius: 18 }} onSubmit={save}>
         <h2 style={{ fontSize: 16 }}>{t("catMgmt.new")}</h2>
         <label className="field">
           <span className="sr-only">{t("catMgmt.name")}</span>

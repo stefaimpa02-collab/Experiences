@@ -23,7 +23,10 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{if(JSON.parse(localStorage.getItem("exp.settings")||"{}").theme==="sky")document.documentElement.dataset.theme="sky"}catch(e){}` }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

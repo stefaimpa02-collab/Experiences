@@ -91,7 +91,7 @@ export default function Routes() {
           <div className="list-card">
             {list.map((r) => (
               <Link key={r.id} href={`/route?id=${r.id}`} className="list-row" style={{ color: "var(--text)", minHeight: 62 }}>
-                <span className="cat-icon" style={{ background: "#12233A", color: routeColor(r.type) }}><Icon name={routeIcon(r.type)} size={18} /></span>
+                <span className="cat-icon" style={{ background: "var(--chip-bg)", color: routeColor(r.type) }}><Icon name={routeIcon(r.type)} size={18} /></span>
                 <span className="col flex1 min0">
                   <span className="ellipsis" style={{ fontWeight: 600 }}>{r.name || t("routes.untitled")}</span>
                   <span className="tiny muted">{[fmtDate(r.date), r.elevation_gain ? `↑ ${fmtNum(r.elevation_gain)} m` : "", fmtDuration(r.duration_s)].filter(Boolean).join(" · ")}</span>

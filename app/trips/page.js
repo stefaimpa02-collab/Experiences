@@ -120,7 +120,7 @@ export default function Trips() {
             {past.length === 0 && <p className="empty">{t("trips.emptyPast")}</p>}
             {past.map((tr) => <TripCard key={tr.id} tr={tr} today={today} />)}
             <Link href="/routes" className="card row gap-12" style={{ color: "var(--text)" }}>
-              <span className="cat-icon" style={{ background: "#12233A", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
+              <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
               <span className="col flex1 min0">
                 <span style={{ fontWeight: 600 }}>{t("routes.title")}</span>
                 <span className="tiny muted">{data.routes.length ? t("routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
@@ -129,7 +129,7 @@ export default function Trips() {
             </Link>
             {loose > 0 && (
               <Link href="/lists?tab=places" className="card row gap-12" style={{ color: "var(--text)" }}>
-                <span className="cat-icon" style={{ background: "#12233A", color: "var(--text-2)" }}><Icon name="pin" size={20} /></span>
+                <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "var(--text-2)" }}><Icon name="pin" size={20} /></span>
                 <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("trips.unassigned")}</span><span className="tiny muted">{t("trips.looseN", { n: loose })}</span></span>
                 <Icon name="chevron" size={16} />
               </Link>

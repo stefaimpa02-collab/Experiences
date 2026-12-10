@@ -71,7 +71,10 @@
     "placesCount": "{n} places",
     "wish": "Wishlist",
     "wishlistPin": "On your wishlist",
-    "plannedCount": "{n} planned"
+    "plannedCount": "{n} planned",
+    "nearTitle": "Places in this area",
+    "nearYou": "Near you",
+    "nearEmpty": "No places in this area: move the map or zoom out."
   },
   "place": {
     "visits": "Visits",
@@ -650,7 +653,7 @@
     "first3Note": "E.g. 30 countries by 2028",
     "firstCta": "Add my first experience",
     "later": "Later",
-    "replay": "Replay the tutorial",
+    "replay": "How the app works (replay the tour)",
     "allDone": "Start exploring"
   }
 }

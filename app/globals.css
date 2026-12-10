@@ -344,3 +344,9 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-tip { transition: none; } .tour-spot::after { animation: none; } }
 
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Mappa: elenco dei luoghi visibili */
+.near-panel { width: 100%; max-width: 560px; margin: 0 auto; background: rgba(14, 23, 38, .96); border: 1px solid var(--border); border-radius: 18px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.near-head { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--text); padding: 6px 4px; min-height: 36px; font: inherit; cursor: pointer; }
+.near-list { list-style: none; margin: 0; padding: 0; max-height: 30dvh; overflow-y: auto; }
+.near-list .list-row { width: 100%; background: transparent; border: 0; color: var(--text); gap: 12px; }

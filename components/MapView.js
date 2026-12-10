@@ -38,7 +38,7 @@ function tracksGeoJSON(tracks) {
 }
 
 const MapView = forwardRef(function MapView(
-  { points = [], countries = null, routes = [], tracks = [], waypoints = [], me = null, onSelectTrack, initial = { center: [12, 42], zoom: 1.6 }, padding = null, autoRotate = false, onSelect, onPick, pickMarker, onMove, ariaLabel },
+  { points = [], countries = null, routes = [], tracks = [], waypoints = [], me = null, onSelectTrack, initial = { center: [12, 42], zoom: 1.6 }, padding = null, autoRotate = false, onSelect, onPick, pickMarker, onMove, ariaLabel, flat = false, minZoom = 0 },
   ref
 ) {
   const el = useRef(null);
@@ -86,11 +86,14 @@ const MapView = forwardRef(function MapView(
         style: STYLE,
         // initial.bounds: inquadra tutti i luoghi; altrimenti centro e zoom
         ...(initial.bounds ? { bounds: initial.bounds, fitBoundsOptions: { padding: 70, maxZoom: 12 } } : { center: initial.center, zoom: initial.zoom }),
-        attributionControl: { compact: true },
+        attributionControl: false,
+        minZoom, // la Mappa "pratica" non scende mai al mondo intero
         maxPitch: 60,
       });
       if (padding) map.setPadding(padding);
       mapRef.current = map;
+      // crediti: a destra sul globo, a sinistra sulla mappa piatta (a destra ci sono i pulsanti)
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), flat ? "bottom-left" : "bottom-right");
       // crediti della mappa: solo la "i" (si aprono toccandola) e sempre sopra i pannelli in basso della pagina
       map.once("load", () => el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
       const overlay = el.current.parentElement?.querySelector(".map-overlay-bottom");
@@ -103,6 +106,8 @@ const MapView = forwardRef(function MapView(
       map.on("error", (e) => console.warn("[map]", e.error?.message || e));
 
       map.on("style.load", () => {
+        // flat: carta piatta (Mappa); altrimenti il globo della home
+        if (flat) { map.setProjection({ type: "mercator" }); return; }
         map.setProjection({ type: "globe" });
         try {
           map.setSky({ "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0] });
@@ -169,6 +174,8 @@ const MapView = forwardRef(function MapView(
         map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
       }
       map.on("click", (e) => latest.current.onPick?.({ lng: e.lngLat.lng, lat: e.lngLat.lat }));
+      // la pagina riceve subito la zona visibile (non solo dopo il primo spostamento)
+      map.once("load", () => latest.current.onMove?.({ center: map.getCenter(), zoom: map.getZoom(), bounds: map.getBounds() }));
       map.on("moveend", () => {
         latest.current.onMove?.({ center: map.getCenter(), zoom: map.getZoom(), bounds: map.getBounds() });
         if (spinning) spin();

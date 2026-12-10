@@ -71,7 +71,10 @@
     "placesCount": "{n} luoghi",
     "wish": "Desideri",
     "wishlistPin": "Nella lista dei desideri",
-    "plannedCount": "{n} in programma"
+    "plannedCount": "{n} in programma",
+    "nearTitle": "Luoghi in questa zona",
+    "nearYou": "Vicino a te",
+    "nearEmpty": "Nessun luogo in questa zona: sposta la mappa o allarga lo zoom."
   },
   "place": {
     "visits": "Visite",
@@ -650,7 +653,7 @@
     "first3Note": "Es. 30 paesi entro il 2028",
     "firstCta": "Aggiungi la prima esperienza",
     "later": "Più tardi",
-    "replay": "Rivedi il tutorial",
+    "replay": "Come funziona l'app (rivedi il tour)",
     "allDone": "Inizia a esplorare"
   }
 }

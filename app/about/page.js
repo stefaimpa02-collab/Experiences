@@ -1,6 +1,6 @@
 "use client";
 // Pagina di presentazione (2.5): la vede chi apre il sito senza essere registrato.
-// Schermate in public/landing/ (versioni grandi per gli store in 02-design/screenshot/store/).
+// Schermate vere dell'app in public/landing/it e /en (dati di esempio, tema Cielo; 06 col tema Scuro).
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import Icon from "@/components/Icon";
@@ -17,9 +17,10 @@ const FEATURES = [
 const SHOTS = ["01-globe", "02-place", "03-route", "04-stats", "05-trips", "06-dark"];
 
 function Phone({ src, alt, className = "" }) {
+  const { lang } = useI18n();
   return (
     <div className={"lp-phone " + className}>
-      <img src={`/landing/${src}.webp`} alt={alt} width={645} height={1398} loading={className.includes("hero") ? "eager" : "lazy"} />
+      <img src={`/landing/${lang === "it" ? "it" : "en"}/${src}.webp`} alt={alt} width={645} height={1398} loading={className.includes("hero") ? "eager" : "lazy"} />
     </div>
   );
 }
@@ -97,7 +98,8 @@ export default function About() {
             <ul className="lp-points">
               <li><Icon name="route" size={16} />{t("landing.riders1")}</li>
               <li><Icon name="flag" size={16} />{t("landing.riders2")}</li>
-              <li><Icon name="upload" size={16} />{t("landing.riders3")}</li>
+              <li><Icon name="mountain" size={16} />{t("landing.riders3")}</li>
+              <li><Icon name="upload" size={16} />{t("landing.riders4")}</li>
             </ul>
           </div>
           <Phone src="03-route" alt={t("landing.s_03-route")} />

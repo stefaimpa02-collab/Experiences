@@ -123,14 +123,14 @@ export default function Trips() {
               <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "#FF8A65" }}><Icon name="route" size={20} /></span>
               <span className="col flex1 min0">
                 <span style={{ fontWeight: 600 }}>{t("routes.title")}</span>
-                <span className="tiny muted">{data.routes.length ? t("routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
+                <span className="tiny muted">{data.routes.length ? t(data.routes.length === 1 ? "routes.summaryOne" : "routes.summary", { n: data.routes.length, km: fmtNum(routeKm) }) : t("routes.cta")}</span>
               </span>
               <Icon name="chevron" size={16} />
             </Link>
             {loose > 0 && (
               <Link href="/lists?tab=places" className="card row gap-12" style={{ color: "var(--text)" }}>
                 <span className="cat-icon" style={{ background: "var(--chip-bg)", color: "var(--text-2)" }}><Icon name="pin" size={20} /></span>
-                <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("trips.unassigned")}</span><span className="tiny muted">{t("trips.looseN", { n: loose })}</span></span>
+                <span className="col flex1 min0"><span style={{ fontWeight: 600 }}>{t("trips.unassigned")}</span><span className="tiny muted">{loose === 1 ? t("trips.looseOne") : t("trips.looseN", { n: loose })}</span></span>
                 <Icon name="chevron" size={16} />
               </Link>
             )}

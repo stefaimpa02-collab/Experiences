@@ -108,8 +108,9 @@ function PlaceScreen() {
 
       <div className="action-bar">
         <div>
-          <Link href={`/map?place=${place.id}`} className="btn btn-ghost btn-lg flex1"><Icon name="pin" size={18} />{t("place.onMap")}</Link>
-          <Link href={`/add?place=${place.id}`} className="btn btn-primary btn-lg" style={{ flex: 1.4 }}><Icon name="plus" size={18} stroke={2.4} />{t("place.addVisit")}</Link>
+          {/* sui telefoni stretti i due testi non ci stanno: "Sulla mappa" diventa un'icona */}
+          <Link href={`/map?place=${place.id}`} className="btn btn-ghost btn-lg" aria-label={t("place.onMap")} title={t("place.onMap")} style={{ flex: "none", width: 52, padding: 0 }}><Icon name="pin" size={20} /></Link>
+          <Link href={`/add?place=${place.id}`} className="btn btn-primary btn-lg flex1" style={{ minWidth: 0 }}><Icon name="plus" size={18} stroke={2.4} />{t("place.addVisit")}</Link>
         </div>
       </div>
     </main>

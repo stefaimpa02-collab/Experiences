@@ -7,6 +7,7 @@ import Icon from "./Icon";
 import Logo from "./Logo";
 import { useI18n } from "@/lib/i18n";
 import { updateSettings } from "@/lib/settings";
+import { CROSSED_COLOR } from "@/lib/categories";
 
 // Cosa evidenzia ogni passaggio. "globe" = cerchio al centro, fra la parte alta e la parte bassa della home.
 const STEPS = [
@@ -151,9 +152,10 @@ export default function Tour({ name, hasPlaces, hasTrips = false, hasGoals, onCl
         <h2 id="tour-step-title">{t(`tour.${s.key}Title`)}</h2>
         <p>{t(`tour.${s.key}Text`)}</p>
         {s.key === "globe" && (
-          <div className="row gap-12 tiny muted">
+          <div className="row wrap gap-12 tiny muted">
             <span className="row gap-6"><i className="tour-legend" style={{ background: "var(--accent)" }} />{t("home.legendPast")}</span>
             <span className="row gap-6"><i className="tour-legend" style={{ background: "var(--future)" }} />{t("home.legendNew")}</span>
+            <span className="row gap-6"><i className="tour-legend" style={{ background: CROSSED_COLOR }} />{t("home.legendCrossed")}</span>
           </div>
         )}
         {tags.length > 0 && <div className="row wrap gap-6">{tags.map((g) => <span key={g} className="tour-tag">{g}</span>)}</div>}

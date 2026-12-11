@@ -88,7 +88,7 @@ export default function Home() {
                   <button aria-pressed={lang === "it"} onClick={() => setLang("it")}>IT</button>
                 </div>
                 <Link href="/settings" className="icon-btn boxed avatar-ring" aria-label={t("home.profile")} style={{ borderRadius: 22, fontFamily: "var(--font-head)", fontWeight: 700 }}>
-                  {(settings.name || "E").slice(0, 1).toUpperCase()}
+                  {(settings.firstName || settings.name || "E").slice(0, 1).toUpperCase()}
                 </Link>
               </div>
             </header>

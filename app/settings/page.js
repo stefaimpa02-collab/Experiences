@@ -155,7 +155,7 @@ export default function Settings() {
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { doImport(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
         <Link href="/import" className="btn btn-ghost"><Icon name="upload" size={16} />{t("import.settingsLink")}</Link>
-        <button className="btn btn-ghost" onClick={async () => { await loadSample(); await syncBadges(await loadCountries()); toast(t("settings.sampleDone")); }}>{t("settings.sample")}</button>
+        <button className="btn btn-ghost" onClick={async () => { await loadSample(lang); await syncBadges(await loadCountries()); toast(t("settings.sampleDone")); }}>{t("settings.sample")}</button>
         <button className="btn btn-danger" onClick={async () => { if (confirm(t("settings.confirmReset"))) await clearAll(); }}>{t("settings.reset")}</button>
       </section>
 

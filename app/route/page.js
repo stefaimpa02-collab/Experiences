@@ -12,6 +12,7 @@ import { useSettings } from "@/lib/settings";
 import { ROUTE_TYPES, bounds, fmtDuration, hav, routeColor, routeIcon, routeStats, toGPX } from "@/lib/routes";
 import { useCountries } from "@/lib/geo";
 import { crossLabel, routeCrossing } from "@/lib/crossing";
+import { routePasses } from "@/lib/passes";
 
 function Profile({ points, color, mi }) {
   const { t, fmtNum } = useI18n();
@@ -112,6 +113,7 @@ function RouteScreen() {
   };
 
   const crossing = routeCrossing(route, fc);
+  const passes = routePasses(route);
   const cells = [
     { label: t("routes.distance"), value: dist, icon: "route" },
     duration ? { label: t("routes.duration"), value: fmtDuration(duration), icon: "clock" } : null,
@@ -160,6 +162,16 @@ function RouteScreen() {
                 ))}
               </div>
             </div>
+          )}
+
+          {/* passi di montagna lungo il percorso (2.5): portano a "I miei passi" */}
+          {passes.length > 0 && (
+            <Link href="/passes" className="card col gap-6" style={{ color: "var(--text)" }}>
+              <span className="row between"><span className="muted tiny" style={{ textTransform: "uppercase", letterSpacing: ".06em" }}>{t("routes.passes")}</span><Icon name="chevron" size={16} /></span>
+              <div className="row wrap gap-8">
+                {passes.map((p) => <span key={p.id} className="tag" style={{ color: "var(--text)" }}><Icon name="mountain" size={13} /> {p.name} · {fmtNum(p.ele)} m</span>)}
+              </div>
+            </Link>
           )}
 
           {route.notes && <p className="card small" style={{ margin: 0, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{route.notes}</p>}

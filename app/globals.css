@@ -425,8 +425,8 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
 .lp-hero-art { position: relative; height: 520px; display: flex; justify-content: center; }
 .lp-phone { width: 240px; border-radius: 36px; overflow: hidden; background: #1B2230; padding: 7px; box-shadow: 0 30px 60px rgba(20, 40, 80, .28); flex: none; }
 .lp-phone img { width: 100%; height: auto; border-radius: 30px; display: block; }
-.lp-hero-art .hero { position: absolute; right: calc(50% - 170px); top: 0; }
-.lp-hero-art .back { position: absolute; left: calc(50% - 170px); top: 60px; width: 210px; transform: rotate(-6deg); opacity: .95; }
+.lp-hero-art .hero { position: absolute; right: calc(50% - 160px); top: 0; width: 225px; }
+.lp-hero-art .back { position: absolute; left: calc(50% - 165px); top: 60px; width: 180px; transform: rotate(-6deg); opacity: .95; }
 .lp-section { max-width: 1160px; margin: 0 auto; padding: 56px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
 .lp-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 10px; }
 .lp-feature { background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(40, 70, 120, .06); }
@@ -457,5 +457,6 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
   .lp-hero { grid-template-columns: 1.05fr 1fr; padding-top: 56px; }
   .lp-hero-art { height: 600px; }
   .lp-phone { width: 270px; }
-  .lp-hero-art .back { width: 230px; }
+  .lp-hero-art .hero { width: 270px; right: calc(50% - 190px); }
+  .lp-hero-art .back { width: 225px; left: calc(50% - 250px); top: 80px; }
 }

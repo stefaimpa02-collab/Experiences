@@ -8,7 +8,7 @@ Node.js è installato in `~/.local/node` (senza Homebrew). Da Terminale:
 
 ```bash
 export PATH="$HOME/.local/node/bin:$PATH"
-cd ~/Progetti/App/Experiences_2.4/04-app
+cd ~/Progetti/App/Experiences_2.5/04-app
 npm install      # solo la prima volta (copia anche i confini dei paesi in public/data)
 npm run dev      # poi apri http://localhost:3000
 ```
@@ -108,6 +108,7 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 - **2.3** – **Mappa "pratica"** (`app/map/page.js`): sempre piatta (`MapView flat`, zoom minimo 3: mai il mondo intero). Si apre sul luogo richiesto, altrimenti sul viaggio in corso, altrimenti sulla zona con più luoghi; se la posizione è già permessa va dove sei (senza chiederla di nuovo). In basso l'elenco dei luoghi visibili, dal più vicino (a te o al centro della mappa), con distanza e data, che si aggiorna spostando la mappa; toccandone uno si apre la scheda. Crediti della mappa piatta in basso a sinistra
 - **2.3** – **Impostazioni → "Come funziona l'app (rivedi il tour)"**: rimette il tour come non visto e torna al globo
 - **2.4** – **Tema "Cielo" (design D · Spazio e cielo, `Prove design/02`)**: Impostazioni → Preferenze → Tema: Scuro (predefinito) o Cielo. Si salva nelle impostazioni del dispositivo (`settings.theme`) e mette `data-theme="sky"` su `<html>` (anche prima che la pagina parta, con un piccolo script nel layout). I colori sono variabili CSS in `globals.css` (blocco `[data-theme="sky"]`); niente più colori scuri scritti nei componenti. Globo: spazio blu con stelle, oceano e terre ricolorati (`skyGlobe` in `MapView.js`); Mappa piatta con la cartina chiara *positron* di OpenFreeMap. Su iPhone l'ora resta bianca: striscia blu notte dietro la barra di stato. La categoria "Altro" ora è grigio-azzurra (si vede su entrambi i temi)
+- **2.5** – **Paesi attraversati e km per paese** (`lib/crossing.js`): per ogni percorso già fatto si controlla ogni mezzo km in quale paese si è (carta dei confini del globo, sul telefono) e si sommano i km; risultato ricordato in `localStorage` (`exp.crossing.v1`). I paesi solo attraversati (senza luoghi) sono arancio chiaro e più trasparenti su globo e mappa, con "Attraversati" nella legenda; in home "+N attraversati" sotto Paesi (il numero dei paesi visitati non cambia); in Statistiche la scheda "Km per paese"; nella scheda del percorso "Paesi attraversati" con i km. Non tocca il database
 
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale

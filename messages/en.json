@@ -24,7 +24,9 @@
     "noResults": "No matching places",
     "legend": "Colour legend",
     "legendNew": "New trips",
-    "legendPast": "Past trips"
+    "legendPast": "Past trips",
+    "legendCrossed": "Passed through",
+    "crossedN": "+{n} passed through"
   },
   "categories": {
     "all": "All",
@@ -201,7 +203,10 @@
     "favourites": "Favourite restaurants",
     "seeAll": "See all",
     "earned": "Earned",
-    "progress": "{n} of {target}"
+    "progress": "{n} of {target}",
+    "kmByCountry": "Km per country",
+    "kmByCountryNote": "From your motorbike, car, bike and hiking routes",
+    "crossedOnly": "passed through only"
   },
   "badges": {
     "title": "Badges",
@@ -511,7 +516,8 @@
     "date": "Date",
     "notes": "Notes",
     "notFound": "Route not found.",
-    "fromPlan": "rebuilt from stops"
+    "fromPlan": "rebuilt from stops",
+    "countries": "Countries crossed"
   },
   "shareMap": {
     "title": "Share my map",

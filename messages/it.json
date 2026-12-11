@@ -24,7 +24,9 @@
     "noResults": "Nessun luogo trovato",
     "legend": "Legenda dei colori",
     "legendNew": "Nuovi viaggi",
-    "legendPast": "Viaggi passati"
+    "legendPast": "Viaggi passati",
+    "legendCrossed": "Attraversati",
+    "crossedN": "+{n} attraversati"
   },
   "categories": {
     "all": "Tutti",
@@ -201,7 +203,10 @@
     "favourites": "Ristoranti preferiti",
     "seeAll": "Vedi tutti",
     "earned": "Ottenuto",
-    "progress": "{n} di {target}"
+    "progress": "{n} di {target}",
+    "kmByCountry": "Km per paese",
+    "kmByCountryNote": "Dai tuoi percorsi in moto, auto, bici e a piedi",
+    "crossedOnly": "solo attraversato"
   },
   "badges": {
     "title": "Badge",
@@ -511,7 +516,8 @@
     "date": "Data",
     "notes": "Note",
     "notFound": "Percorso non trovato.",
-    "fromPlan": "ricostruito a tappe"
+    "fromPlan": "ricostruito a tappe",
+    "countries": "Paesi attraversati"
   },
   "shareMap": {
     "title": "Condividi la mia mappa",

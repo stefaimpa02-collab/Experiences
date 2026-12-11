@@ -133,7 +133,7 @@ const MapView = forwardRef(function MapView(
 
       map.on("load", () => {
         map.addSource("countries", { type: "geojson", data: EMPTY });
-        map.addLayer({ id: "countries-fill", type: "fill", source: "countries", paint: { "fill-color": ["coalesce", ["get", "color"], "#F2A65A"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, 0.38, 5, 0.15, 8, 0] } });
+        map.addLayer({ id: "countries-fill", type: "fill", source: "countries", paint: { "fill-color": ["coalesce", ["get", "color"], "#F2A65A"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, ["case", ["==", ["get", "kind"], "crossed"], 0.26, 0.38], 5, ["case", ["==", ["get", "kind"], "crossed"], 0.12, 0.15], 8, 0] } });
         map.addLayer({ id: "countries-line", type: "line", source: "countries", paint: { "line-color": ["coalesce", ["get", "color"], "#F2A65A"], "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 9, 0] } });
 
         map.addSource("routes", { type: "geojson", data: EMPTY });

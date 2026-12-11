@@ -180,7 +180,7 @@ function MapScreen() {
                 <span className="ellipsis" style={{ fontWeight: 600 }}>{me ? t("map.nearYou") : t("map.nearTitle")}</span>
                 <Icon name="chevron" size={14} style={{ marginLeft: "auto", transform: listOpen ? "rotate(90deg)" : "rotate(-90deg)" }} />
               </button>
-              <TimeLegend value={time} onChange={setTime} style={{ flexDirection: "row", gap: 14, margin: "0 0 2px", alignSelf: "flex-start", background: "transparent", padding: "0 4px" }} />
+              <TimeLegend value={time} onChange={setTime} crossed={stats.crossedIds.size > 0} style={{ flexDirection: "row", gap: 14, margin: "0 0 2px", alignSelf: "flex-start", background: "transparent", padding: "0 4px" }} />
               {listOpen && (
                 list.length === 0 ? <p className="muted small" style={{ margin: "4px 2px" }}>{t("map.nearEmpty")}</p> : (
                   <ul className="near-list">

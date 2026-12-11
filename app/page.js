@@ -114,7 +114,7 @@ export default function Home() {
               )}
             </div>
             <div className="tiles">
-              <Link href="/lists?tab=countries" className="tile hl" aria-label={t("lists.open", { n: stats.countries.length, what: t("home.countries") })}><span className="num">{fmtNum(stats.countries.length)}</span><span>{t("home.countries")}</span></Link>
+              <Link href="/lists?tab=countries" className="tile hl" aria-label={t("lists.open", { n: stats.countries.length, what: t("home.countries") })}><span className="num">{fmtNum(stats.countries.length)}</span><span>{t("home.countries")}{stats.crossedIds.size > 0 && <span className="tiny" style={{ display: "block", opacity: 0.8 }}>{t("home.crossedN", { n: stats.crossedIds.size })}</span>}</span></Link>
               <Link href="/lists?tab=cities" className="tile" aria-label={t("lists.open", { n: stats.cities.size, what: t("home.cities") })}><span className="num">{fmtNum(stats.cities.size)}</span><span>{t("home.cities")}</span></Link>
               <Link href="/lists?tab=places" className="tile" aria-label={t("lists.open", { n: stats.visited.length, what: t("home.places") })}><span className="num">{fmtNum(stats.visited.length)}</span><span>{t("home.places")}</span></Link>
             </div>
@@ -129,7 +129,7 @@ export default function Home() {
             <>
               {data.ready && data.places.length === 0 ? <p className="empty" style={{ background: "rgba(14,23,38,.85)", margin: 0 }}>{t("home.empty")}</p> : (
                 <div className="row gap-8" style={{ maxWidth: 560, width: "100%", margin: "0 auto", justifyContent: "flex-end", alignItems: "center" }}>
-                  <TimeLegend value={time} onChange={setTime} />
+                  <TimeLegend value={time} onChange={setTime} crossed={stats.crossedIds.size > 0} />
                   <button className="btn btn-ghost btn-small" onClick={findMe} disabled={locating} style={{ background: "var(--glass)", color: "var(--accent-2)", flex: "none", height: 44 }}><Icon name="locate" size={16} />{locating ? t("here.locating") : t("here.button")}</button>
                   <Link href="/share-map" className="icon-btn boxed" aria-label={t("shareMap.open")} title={t("shareMap.open")} style={{ background: "var(--glass)", color: "var(--accent)", borderRadius: 22, flex: "none" }}><Icon name="share" size={18} /></Link>
                 </div>

@@ -11,6 +11,7 @@ import { computeBadges, computeStats, LEVEL_COLORS } from "@/lib/stats";
 import { allCategories, catColor, catLabel } from "@/lib/categories";
 import { useSettings } from "@/lib/settings";
 import { ROUTE_TYPES, routeColor, routeIcon } from "@/lib/routes";
+import { crossLabel } from "@/lib/crossing";
 
 export default function Stats() {
   const { t, lang, fmtNum } = useI18n();
@@ -89,6 +90,28 @@ export default function Stats() {
               })}
             </div>
           </Link>
+        )}
+
+        {/* km fatti in ogni paese con i percorsi; "solo attraversato" se lì non c'è nessun luogo */}
+        {st.kmByCountry.length > 0 && (
+          <section className="col gap-10">
+            <div className="col gap-2"><h2>{t("stats.kmByCountry")}</h2><span className="muted tiny">{t("stats.kmByCountryNote")}</span></div>
+            <div className="card col gap-10">
+              {st.kmByCountry.slice(0, 8).map((c) => {
+                const max = st.kmByCountry[0].km || 1;
+                const v = settings.units === "mi" ? c.km * 0.621371 : c.km;
+                return (
+                  <div key={c.id} className="col gap-4">
+                    <div className="row between small">
+                      <span>{crossLabel(c, lang)}{st.crossedIds.has(c.id) && <span className="muted tiny"> · {t("stats.crossedOnly")}</span>}</span>
+                      <span className="num" style={{ fontSize: 14 }}>{fmtNum(v)} {settings.units === "mi" ? "mi" : "km"}</span>
+                    </div>
+                    <div className="bar"><i style={{ width: `${Math.max(3, (c.km / max) * 100)}%`, background: st.crossedIds.has(c.id) ? "#F6C795" : "var(--accent)" }} /></div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         <section className="col gap-12">

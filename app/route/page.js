@@ -10,6 +10,8 @@ import { useI18n } from "@/lib/i18n";
 import { put, remove, useData } from "@/lib/db";
 import { useSettings } from "@/lib/settings";
 import { ROUTE_TYPES, bounds, fmtDuration, hav, routeColor, routeIcon, routeStats, toGPX } from "@/lib/routes";
+import { useCountries } from "@/lib/geo";
+import { crossLabel, routeCrossing } from "@/lib/crossing";
 
 function Profile({ points, color, mi }) {
   const { t, fmtNum } = useI18n();
@@ -50,8 +52,9 @@ function Profile({ points, color, mi }) {
 function RouteScreen() {
   const params = useSearchParams();
   const router = useRouter();
-  const { t, fmtDate, fmtNum } = useI18n();
+  const { t, lang, fmtDate, fmtNum } = useI18n();
   const data = useData();
+  const fc = useCountries();
   const settings = useSettings();
   const mi = settings.units === "mi";
   const id = params.get("id");
@@ -108,6 +111,7 @@ function RouteScreen() {
     router.replace("/routes");
   };
 
+  const crossing = routeCrossing(route, fc);
   const cells = [
     { label: t("routes.distance"), value: dist, icon: "route" },
     duration ? { label: t("routes.duration"), value: fmtDuration(duration), icon: "clock" } : null,
@@ -145,6 +149,18 @@ function RouteScreen() {
           </div>
 
           <Profile points={route.points} color={color} mi={mi} />
+
+          {/* paesi attraversati da questo percorso, con i km in ognuno */}
+          {crossing.length > 0 && (
+            <div className="card col gap-6">
+              <span className="muted tiny" style={{ textTransform: "uppercase", letterSpacing: ".06em" }}>{t("routes.countries")}</span>
+              <div className="row wrap gap-8">
+                {crossing.map((c) => (
+                  <span key={c.id} className="tag" style={{ color: "var(--text)" }}>{crossLabel(c, lang)} · {fmtNum(mi ? c.km * 0.621371 : c.km, c.km < 10 ? 1 : 0)} {mi ? "mi" : "km"}</span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {route.notes && <p className="card small" style={{ margin: 0, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{route.notes}</p>}
 

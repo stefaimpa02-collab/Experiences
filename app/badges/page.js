@@ -53,6 +53,7 @@ export default function Badges() {
                   </div>
                   <div className="progress"><div style={{ width: `${Math.min(100, (l.value / target) * 100)}%`, background: l.nextLevel ? LEVEL_COLORS[l.nextLevel] : LEVEL_COLORS.gold }} /></div>
                   <span className="muted tiny">{l.next ? `${t("badges.moreFor", { n: l.next - l.value, level: t("badges." + l.nextLevel) })} · ${t("badges." + l.unit)}` : t("badges.maxed")}</span>
+                  {l.group === "pass_hunter" && <Link href="/passes" className="tiny" style={{ color: "var(--accent)", fontWeight: 600 }}>{t("badges.passesLink")} →</Link>}
                 </div>
                 {l.level && (
                   <Link href={`/share?badge=${l.group}_${l.level}`} className="icon-btn" style={{ color: "var(--text-2)" }} aria-label={t("share.shareBadge", { name: badgeLabel(`${l.group}_${l.level}`, t) })}><Icon name="share" size={18} /></Link>

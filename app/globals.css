@@ -396,3 +396,66 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--border-strong); }
 /* barra orizzontale (km per paese) */
 .bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 3px; }
+
+/* Pagina di presentazione /about: sempre chiara (stile "Cielo"), qualunque tema sia scelto */
+.lp { --lp-bg: #EEF4FB; --lp-text: #1B2A44; --lp-text-2: #56667E; --lp-card: #FFFFFF; --lp-line: #DFE8F3; --lp-accent: #C9701F;
+  min-height: 100dvh; background: var(--lp-bg); color: var(--lp-text); color-scheme: light; overflow-x: hidden; }
+.lp a { color: inherit; }
+.lp-top { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: calc(12px + var(--safe-t)) 20px 12px; max-width: 1160px; margin: 0 auto; background: rgba(238, 244, 251, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.lp-brand { display: flex; align-items: center; gap: 10px; font: 700 19px var(--font-head); letter-spacing: -.01em; }
+.lp-lang { display: flex; padding: 3px; border-radius: 18px; background: #E3ECF7; }
+.lp-lang button { border: 0; background: transparent; border-radius: 14px; padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--lp-text-2); }
+.lp-lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lp-signin { height: 38px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; font-weight: 600; font-size: 14px; background: #fff; border: 1px solid var(--lp-line); }
+.lp-kicker { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--lp-accent); }
+.lp h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.04; letter-spacing: -.03em; }
+.lp h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.1; letter-spacing: -.02em; }
+.lp h3 { font-size: 17px; }
+.lp-lead { font-size: 18px; line-height: 1.55; color: var(--lp-text-2); margin: 0; max-width: 520px; }
+.lp-hero { max-width: 1160px; margin: 0 auto; padding: 32px 20px 24px; display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+.lp-hero-text { display: flex; flex-direction: column; gap: 18px; }
+.lp-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+.lp-btn { height: 54px; padding: 0 24px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px;
+  background: var(--accent-grad); color: var(--accent-ink) !important; box-shadow: 0 10px 26px rgba(224, 138, 60, .3); }
+.lp-btn.ghost { background: #fff; box-shadow: none; border: 1px solid var(--lp-line); color: var(--lp-text) !important; }
+.lp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; color: var(--lp-text-2); font-size: 14.5px; }
+.lp-points li { display: flex; align-items: center; gap: 8px; }
+.lp-points svg { color: var(--lp-accent); flex: none; }
+.lp-hero-art { position: relative; height: 520px; display: flex; justify-content: center; }
+.lp-phone { width: 240px; border-radius: 36px; overflow: hidden; background: #1B2230; padding: 7px; box-shadow: 0 30px 60px rgba(20, 40, 80, .28); flex: none; }
+.lp-phone img { width: 100%; height: auto; border-radius: 30px; display: block; }
+.lp-hero-art .hero { position: absolute; right: calc(50% - 170px); top: 0; }
+.lp-hero-art .back { position: absolute; left: calc(50% - 170px); top: 60px; width: 210px; transform: rotate(-6deg); opacity: .95; }
+.lp-section { max-width: 1160px; margin: 0 auto; padding: 56px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
+.lp-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 10px; }
+.lp-feature { background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(40, 70, 120, .06); }
+.lp-feature p { margin: 0; color: var(--lp-text-2); font-size: 14.5px; line-height: 1.55; }
+.lp-ico { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #FFF3E6; color: var(--lp-accent); }
+.lp-shots { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 4px 24px; margin: 0 -20px; padding-left: 20px; scrollbar-width: thin; }
+.lp-shots figure { margin: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.lp-shots .lp-phone { width: 210px; box-shadow: 0 16px 34px rgba(20, 40, 80, .2); }
+.lp-shots figcaption { font-size: 13.5px; color: var(--lp-text-2); text-align: center; max-width: 200px; }
+.lp-split { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; }
+.lp-split-text { display: flex; flex-direction: column; gap: 14px; }
+.lp-split-text p { margin: 0; color: var(--lp-text-2); font-size: 16px; line-height: 1.6; }
+.lp-split .lp-phone { justify-self: center; }
+.lp-trust { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.lp-trust > div { background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: 18px; padding: 16px 18px; display: grid; grid-template-columns: 24px 1fr; gap: 2px 12px; align-items: center; }
+.lp-trust svg { color: var(--lp-accent); grid-row: span 2; }
+.lp-trust span { color: var(--lp-text-2); font-size: 14px; line-height: 1.5; }
+.lp-final { max-width: 760px; margin: 64px auto 0; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.lp-final p { margin: 0 0 8px; color: var(--lp-text-2); font-size: 17px; line-height: 1.55; }
+.lp-foot { max-width: 1160px; margin: 0 auto; padding: 28px 20px calc(28px + var(--safe-b)); border-top: 1px solid var(--lp-line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; color: var(--lp-text-2); font-size: 13px; }
+.lp-foot a { text-decoration: underline; }
+@media (min-width: 760px) {
+  .lp-grid { grid-template-columns: repeat(3, 1fr); }
+  .lp-trust { grid-template-columns: repeat(3, 1fr); }
+  .lp-split { grid-template-columns: 1.1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .lp-hero { grid-template-columns: 1.05fr 1fr; padding-top: 56px; }
+  .lp-hero-art { height: 600px; }
+  .lp-phone { width: 270px; }
+  .lp-hero-art .back { width: 230px; }
+}

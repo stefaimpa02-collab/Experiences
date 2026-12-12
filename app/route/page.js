@@ -13,6 +13,7 @@ import { ROUTE_TYPES, bounds, fmtDuration, hav, routeColor, routeIcon, routeStat
 import { useCountries } from "@/lib/geo";
 import { crossLabel, routeCrossing } from "@/lib/crossing";
 import { routePasses } from "@/lib/passes";
+import { CopyShareButton } from "@/components/CopyShare";
 
 function Profile({ points, color, mi }) {
   const { t, fmtNum } = useI18n();
@@ -138,6 +139,7 @@ function RouteScreen() {
             <span className="pill" style={{ background: "var(--chip-bg)", color, display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name={routeIcon(route.type)} size={14} />{t("routes.types." + route.type)}</span>
             <h1 style={{ fontSize: 24 }}>{route.name || t("routes.untitled")}</h1>
             <span className="muted small">{[fmtDate(route.date), trip?.name, route.source === "gps" ? t("routes.fromGps") : route.source === "import" ? t("routes.fromFile") : route.source === "plan" ? t("routes.fromPlan") : ""].filter(Boolean).join(" · ")}</span>
+            {route.shared_by && <span className="tag" style={{ alignSelf: "flex-start", marginTop: 4 }}><Icon name="heart" size={13} /> {t("copy.doneWith", { name: route.shared_by })}</span>}
           </div>
 
           <div className="badge-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
@@ -176,6 +178,7 @@ function RouteScreen() {
 
           {route.notes && <p className="card small" style={{ margin: 0, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{route.notes}</p>}
 
+          <CopyShareButton kind="route" id={route.id} />
           <div className="row gap-10 wrap">
             <button className="btn btn-ghost flex1" onClick={() => setEditing(true)}>{t("routes.edit")}</button>
             {route.source === "plan" && <Link href={`/routes/plan?id=${route.id}`} className="btn btn-ghost flex1"><Icon name="pin" size={16} />{t("plan.editPoints")}</Link>}

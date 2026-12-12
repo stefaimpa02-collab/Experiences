@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { startSync, useSync } from "@/lib/sync";
 import { profileComplete, useSettings } from "@/lib/settings";
+import { peekPendingCopy, takePendingCopy } from "@/lib/copyLinks";
 
 // Registrazione obbligatoria: finché il profilo non è completo si resta su /welcome.
 // Dalla 2.5 chi apre il sito nel browser senza account vede prima la presentazione (/about);
@@ -15,10 +16,15 @@ function RegistrationGate({ children }) {
   const sync = useSync();
   const path = usePathname();
   const router = useRouter();
-  const open = path === "/about" || path === "/welcome" || path === "/reset" || path === "/privacy" || path === "/terms"; // privacy e termini si leggono anche prima di registrarsi
+  const open = path === "/s" || path === "/about" || path === "/welcome" || path === "/reset" || path === "/privacy" || path === "/terms"; // privacy e termini si leggono anche prima di registrarsi
   // chi ha già fatto l'accesso aspetta la prima sincronizzazione (il profilo può arrivare dal cloud)
   const waiting = !s._loaded || !sync.ready || (sync.user && !profileComplete(s) && !sync.lastSync && !sync.error);
   const ok = profileComplete(s);
+
+  // 2.6: link di una copia aperto prima di avere l'account → dopo l'accesso si torna lì
+  useEffect(() => {
+    if (!waiting && ok && sync.user && path !== "/s" && peekPendingCopy()) router.replace(`/s?t=${takePendingCopy()}`);
+  }, [waiting, ok, sync.user, path, router]);
 
   useEffect(() => {
     if (!waiting && !ok && !open) {

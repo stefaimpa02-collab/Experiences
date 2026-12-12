@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
+import { CopyShareButton } from "@/components/CopyShare";
 import MapView from "@/components/MapView";
 import { toast } from "@/components/Toast";
 import { placeName, useI18n } from "@/lib/i18n";
@@ -231,7 +232,9 @@ function TripView({ id }) {
       <div className="row gap-8 wrap">
         <span className="tag">{steps.length === 1 ? t("itinerary.stepsOne") : t("itinerary.stepsN", { n: steps.length })}</span>
         {km > 0 && <span className="tag">{fmtNum(km)} km</span>}
+        {trip.shared_by && <span className="tag"><Icon name="heart" size={13} /> {t("copy.doneWith", { name: trip.shared_by })}</span>}
       </div>
+      {steps.length > 0 && <CopyShareButton kind="trip" id={trip.id} />}
 
       {steps.length === 0 && <p className="empty">{t("itinerary.empty")}</p>}
 

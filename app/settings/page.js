@@ -147,6 +147,15 @@ export default function Settings() {
       </section>
 
       <section className="col gap-8">
+        <span className="section-label">{t("feedback.section")}</span>
+        <div className="list-card">
+          <Link href="/feedback" className="list-row" style={{ color: "var(--text)", padding: "10px 14px" }}>
+            <Icon name="edit" size={18} /><span className="flex1 col gap-4"><span>{t("feedback.title")}</span><span className="tiny muted">{t("feedback.settingsNote")}</span></span><Icon name="chevron" size={16} />
+          </Link>
+        </div>
+      </section>
+
+      <section className="col gap-8">
         <span className="section-label">{t("settings.data")}</span>
         <span className="tiny muted" style={{ lineHeight: 1.4 }}>{t("settings.dataNote")}</span>
         <div className="row gap-8">

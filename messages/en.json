@@ -853,5 +853,42 @@
     "own": "This is your link: send it to whoever was with you.",
     "expires": "The link expires on {date}",
     "doneWith": "done with {name}"
+  },
+  "feedback": {
+    "section": "Help us improve",
+    "title": "Suggestions and problems",
+    "settingsNote": "Suggest an idea or report something that doesn't work",
+    "intro": "Experiences grows with the people who use it. Write an idea, something that doesn't work or any other thought: we read everything.",
+    "kind": "What is it about",
+    "kinds": {
+      "idea": "Suggestion",
+      "bug": "Not working",
+      "other": "Other"
+    },
+    "message": "Your message",
+    "ph": {
+      "idea": "E.g. I'd love to be able to…",
+      "bug": "What were you doing, what did you expect and what happened instead?",
+      "other": "Write here…"
+    },
+    "withDevice": "Add technical information",
+    "withDeviceNote": "App version, browser, screen size, language and theme: they help us understand problems. No data from your atlas.",
+    "contactOk": "You can reply to me by email",
+    "contactOkNote": "At your account's address, only about this message.",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thank you! Message received",
+    "error": "I couldn't send it. Try again in a moment.",
+    "tooMany": "You've already sent many messages today: try again tomorrow.",
+    "sendMail": "Write an email",
+    "noCloud": "Without a cloud account the message goes out as an email from your mail app.",
+    "mine": "Your messages",
+    "status": {
+      "new": "Received",
+      "seen": "Read",
+      "planned": "Planned",
+      "done": "Done",
+      "wontfix": "Not planned"
+    }
   }
 }

@@ -853,5 +853,42 @@
     "own": "È un tuo link: mandalo a chi era con te.",
     "expires": "Il link scade il {date}",
     "doneWith": "fatto con {name}"
+  },
+  "feedback": {
+    "section": "Aiutaci a migliorare",
+    "title": "Suggerimenti e problemi",
+    "settingsNote": "Proponi un'idea o segnala qualcosa che non funziona",
+    "intro": "Experiences cresce con chi la usa. Scrivi un'idea, una cosa che non funziona o qualsiasi altro pensiero: leggiamo tutto.",
+    "kind": "Di cosa si tratta",
+    "kinds": {
+      "idea": "Suggerimento",
+      "bug": "Non funziona",
+      "other": "Altro"
+    },
+    "message": "Il tuo messaggio",
+    "ph": {
+      "idea": "Es. mi piacerebbe poter…",
+      "bug": "Cosa stavi facendo, cosa ti aspettavi e cosa è successo invece?",
+      "other": "Scrivi qui…"
+    },
+    "withDevice": "Aggiungi le informazioni tecniche",
+    "withDeviceNote": "Versione dell'app, browser, dimensioni dello schermo, lingua e tema: aiutano a capire i problemi. Nessun dato del tuo atlante.",
+    "contactOk": "Potete rispondermi via email",
+    "contactOkNote": "All'indirizzo del tuo account, solo per questo messaggio.",
+    "send": "Invia",
+    "sending": "Invio…",
+    "thanks": "Grazie! Messaggio ricevuto",
+    "error": "Non sono riuscito a inviarlo. Riprova tra poco.",
+    "tooMany": "Hai già mandato molti messaggi oggi: riprova domani.",
+    "sendMail": "Scrivi un'email",
+    "noCloud": "Senza account nel cloud il messaggio parte come email dalla tua app di posta.",
+    "mine": "I tuoi messaggi",
+    "status": {
+      "new": "Ricevuto",
+      "seen": "Letto",
+      "planned": "In programma",
+      "done": "Fatto",
+      "wontfix": "Non previsto"
+    }
   }
 }

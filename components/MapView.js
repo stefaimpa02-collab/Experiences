@@ -110,8 +110,14 @@ const MapView = forwardRef(function MapView(
       mapRef.current = map;
       // crediti: a destra sul globo, a sinistra sulla mappa piatta (a destra ci sono i pulsanti)
       map.addControl(new maplibregl.AttributionControl({ compact: true }), flat ? "bottom-left" : "bottom-right");
-      // crediti della mappa: solo la "i" (si aprono toccandola) e sempre sopra i pannelli in basso della pagina
-      map.once("load", () => el.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
+      // crediti della mappa (licenza ODbL di OpenStreetMap): visibili per esteso all'apertura;
+      // sugli schermi stretti si richiudono nella "i" dopo qualche secondo (si riaprono toccandola)
+      map.once("load", () => {
+        const attrib = el.current?.querySelector(".maplibregl-ctrl-attrib");
+        if (!attrib) return;
+        attrib.classList.add("maplibregl-compact-show");
+        if (window.innerWidth < 640) setTimeout(() => attrib.classList.remove("maplibregl-compact-show"), 6000);
+      });
       const overlay = el.current.parentElement?.querySelector(".map-overlay-bottom");
       if (overlay && "ResizeObserver" in window) {
         const ro = new ResizeObserver(() => el.current?.style.setProperty("--ov-b", overlay.offsetHeight + "px"));

@@ -49,8 +49,16 @@ function ThemeSync() {
   return null;
 }
 
+// 2.6: service worker (public/sw.js) per l'app installata e per Google Play: apertura veloce e pagina offline.
+// Solo online (in sviluppo darebbe copie vecchie mentre modifichi il codice).
+function registerServiceWorker() {
+  if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+  const go = () => navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("[sw]", e));
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+}
+
 export default function Providers({ children }) {
-  useEffect(() => { startSync(); }, []);
+  useEffect(() => { startSync(); registerServiceWorker(); }, []);
   return (
     <I18nProvider>
       <ThemeSync />

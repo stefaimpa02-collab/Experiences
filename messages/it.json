@@ -26,7 +26,9 @@
     "legendNew": "Nuovi viaggi",
     "legendPast": "Viaggi passati",
     "legendCrossed": "Attraversati",
-    "crossedN": "+{n} attraversati"
+    "crossedN": "+{n} attraversati",
+    "titleSmall": "Il mio",
+    "titleBig": "atlante"
   },
   "categories": {
     "all": "Tutti",
@@ -94,7 +96,8 @@
     "addWish": "Aggiungi ai desideri",
     "removeWish": "Togli dai desideri",
     "noVisits": "Non ancora visitato",
-    "outOf5": "{n} su 5"
+    "outOf5": "{n} su 5",
+    "editVisit": "Modifica"
   },
   "visit": {
     "new": "Nuova esperienza",
@@ -147,7 +150,11 @@
     "confirmLeave": "Vuoi uscire senza salvare? Quello che hai inserito andrà perso.",
     "orSingle": "oppure aggiungi una singola esperienza",
     "moreCats": "Altre ({n})",
-    "addDetails": "Aggiungi dettagli (con chi, prezzo, viaggio…)"
+    "addDetails": "Aggiungi dettagli (con chi, prezzo, viaggio…)",
+    "editTitle": "Modifica visita",
+    "saveChanges": "Salva modifiche",
+    "updated": "Visita aggiornata",
+    "photosHint": "Qui aggiungi foto nuove; quelle già salvate restano."
   },
   "details": {
     "iata": "Codice IATA",

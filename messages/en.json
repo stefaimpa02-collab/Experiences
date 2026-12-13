@@ -26,7 +26,9 @@
     "legendNew": "New trips",
     "legendPast": "Past trips",
     "legendCrossed": "Passed through",
-    "crossedN": "+{n} crossed"
+    "crossedN": "+{n} crossed",
+    "titleSmall": "My",
+    "titleBig": "atlas"
   },
   "categories": {
     "all": "All",
@@ -94,7 +96,8 @@
     "addWish": "Add to wishlist",
     "removeWish": "Remove from wishlist",
     "noVisits": "Not visited yet",
-    "outOf5": "{n} of 5"
+    "outOf5": "{n} of 5",
+    "editVisit": "Edit"
   },
   "visit": {
     "new": "New experience",
@@ -147,7 +150,11 @@
     "confirmLeave": "Leave without saving? What you've entered will be lost.",
     "orSingle": "or add a single experience",
     "moreCats": "More ({n})",
-    "addDetails": "Add details (with whom, price, trip…)"
+    "addDetails": "Add details (with whom, price, trip…)",
+    "editTitle": "Edit visit",
+    "saveChanges": "Save changes",
+    "updated": "Visit updated",
+    "photosHint": "Add new photos here; the ones already saved stay."
   },
   "details": {
     "iata": "IATA code",

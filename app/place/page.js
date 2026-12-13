@@ -8,6 +8,7 @@ import { placeName, useI18n } from "@/lib/i18n";
 import { deleteVisit, put, useData, usePlacePhotos } from "@/lib/db";
 import { catColor, catIcon, catLabel } from "@/lib/categories";
 import { avg } from "@/lib/stats";
+import VisitEditor from "@/components/VisitEditor";
 
 function PlaceScreen() {
   const params = useSearchParams();
@@ -19,6 +20,7 @@ function PlaceScreen() {
   const visits = data.visits.filter((v) => v.place_id === id);
   const photos = usePlacePhotos(visits.map((v) => v.id));
   const [idx, setIdx] = useState(0);
+  const [editing, setEditing] = useState(null); // visita da modificare
 
   if (!data.ready) return <main className="screen" />;
   if (!place)
@@ -98,13 +100,18 @@ function PlaceScreen() {
               </div>
               {tags.length > 0 && <div className="row gap-6 wrap">{tags.map((tg, i) => <span key={i} className="tag">{tg}</span>)}</div>}
               {v.notes && <p className="small" style={{ margin: 0, lineHeight: 1.45, color: "var(--text-3)", whiteSpace: "pre-wrap" }}>{v.notes}</p>}
-              <button className="link-btn" style={{ alignSelf: "flex-end", color: "var(--danger)", fontWeight: 500 }} onClick={() => confirm(t("place.confirmDelete")) && deleteVisit(v.id)}>
-                {t("place.deleteVisit")}
-              </button>
+              <div className="row gap-16" style={{ justifyContent: "flex-end" }}>
+                <button className="link-btn" style={{ fontWeight: 500 }} onClick={() => setEditing(v)}><Icon name="edit" size={14} /> {t("place.editVisit")}</button>
+                <button className="link-btn" style={{ color: "var(--danger)", fontWeight: 500 }} onClick={() => confirm(t("place.confirmDelete")) && deleteVisit(v.id)}>
+                  {t("place.deleteVisit")}
+                </button>
+              </div>
             </article>
           );
         })}
       </div>
+
+      {editing && <VisitEditor visit={editing} place={place} onClose={() => setEditing(null)} />}
 
       <div className="action-bar">
         <div>

@@ -81,7 +81,10 @@ export default function Home() {
         <div className="map-overlay-top">
           <div className="home-overlay col gap-12">
             <header className="row between">
-              <h1>{t("home.kicker")}</h1>
+              <h1 className="atlas-title" aria-label={t("home.kicker")}>
+                <span className="atlas-small" aria-hidden="true">{t("home.titleSmall")}</span>
+                <span className="atlas-big" aria-hidden="true">{t("home.titleBig")}</span>
+              </h1>
               <div className="row gap-8">
                 <div className="segmented" role="group" aria-label={t("settings.language")}>
                   <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>

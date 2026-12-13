@@ -210,6 +210,8 @@ function TripView({ id }) {
     if (d && d.day === s.visited_on) d.items.push(s); else days.push({ day: s.visited_on, items: [s] });
   }
   const first = points[0];
+  // viaggio a cavallo di due anni: nei titoli dei giorni serve anche l'anno
+  const multiYear = days.length > 1 && days[0].day.slice(0, 4) !== days[days.length - 1].day.slice(0, 4);
 
   return (
     <main className="screen no-nav">
@@ -241,7 +243,7 @@ function TripView({ id }) {
       <ol className="timeline">
         {days.map((d) => (
           <li key={d.day} className="tl-day">
-            <span className="section-label">{fmtDate(d.day, { weekday: "short", day: "numeric", month: "long" })}</span>
+            <span className="section-label">{fmtDate(d.day, { weekday: "short", day: "numeric", month: "long", ...(multiYear ? { year: "numeric" } : {}) })}</span>
             <ol>
               {d.items.map((s) => {
                 const p = placeMap.get(s.place_id);

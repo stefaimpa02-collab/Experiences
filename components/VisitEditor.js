@@ -49,6 +49,14 @@ export default function VisitEditor({ visit, place, onClose }) {
         with_whom: withWhom.trim(), price: !planned && price !== "" && price != null ? Number(price) : null,
         trip_id: tripId || null, notes: notes.trim().slice(0, 2000),
       });
+      // come per le tappe: il viaggio si allarga per comprendere la data della visita
+      const trip = tripId ? data.trips.find((x) => x.id === tripId) : null;
+      const day = date || localDay();
+      if (trip) {
+        const start = !trip.start_date || day < trip.start_date ? day : trip.start_date;
+        const end = !trip.end_date || day > trip.end_date ? day : trip.end_date;
+        if (start !== trip.start_date || end !== trip.end_date) await put("trips", { ...trip, start_date: start, end_date: end });
+      }
       if (photos.length) await addMedia(visit.id, photos.map((p) => p.blob));
       await syncBadges(await loadCountries());
       toast(t("visit.updated"));

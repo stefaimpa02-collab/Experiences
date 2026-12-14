@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.experiencesatlas.app",
+        "sha256_cert_fingerprints": ["0C:31:E8:99:C9:CA:8B:08:47:DB:29:DC:BC:1B:9C:E1:BE:E8:C5:39:96:23:17:0A:BB:BA:03:90:17:C4:94:14"]
+      }
+    }]

@@ -6,3 +6,10 @@ public/maplibre
 .env.local
 .DS_Store
 .vercel
+
+# chiavi di firma Android (mai su GitHub)
+*.keystore
+*.jks
+signing-key-info.txt
+*.aab
+*.apk

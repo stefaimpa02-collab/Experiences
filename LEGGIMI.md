@@ -115,6 +115,8 @@ Servizi esterni gratuiti, senza chiavi: mappa OpenFreeMap (stile *dark*), ricerc
 
 - **2.6 (Google Play)** – **Service worker** `public/sw.js` (registrato in `app/providers.js`, solo online): pagine prima dalla rete poi dall'ultima copia, file statici dalla copia, pagina `public/offline.html` senza connessione; Supabase, mappe e servizi esterni non vengono mai salvati. Una copia per pagina (senza `?id=…`), niente risposte da redirect. Se lo modifichi, o se cambi file in `public/` con lo stesso nome (immagini, `data/countries-50m.json`), aumenta `VERSION`: i file statici si leggono dalla copia salvata. **Manifest** (`app/manifest.js`): `id`, `scope`, `orientation: portrait`, `lang`, categorie, screenshot corretti in `/landing/en/` (prima davano 404)
 
+- **2.6 (Google Play)** – `public/.well-known/assetlinks.json`: collega l'app Android `com.experiencesatlas.app` al sito (senza, l'app mostra la barra del browser). Contiene l'impronta della chiave di firma del pacchetto PWABuilder; **dopo il primo caricamento su Google Play** va aggiunta anche l'impronta SHA-256 della chiave di Google (Play Console → Integrità dell'app → Firma dell'app). Chiave di firma e password **non** stanno nel progetto (`.gitignore`)
+
 ## Cosa manca (prossimi passi)
 - Import degli aeroporti da OurAirports (`03-database/dati-esterni/airports.csv`): oggi gli aeroporti si trovano con la ricerca normale
 - Modalità offline completa, mappa pubblica condivisa (fase 4)

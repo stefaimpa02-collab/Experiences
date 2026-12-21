@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.experiencesatlas.app",
-        "sha256_cert_fingerprints": ["0C:31:E8:99:C9:CA:8B:08:47:DB:29:DC:BC:1B:9C:E1:BE:E8:C5:39:96:23:17:0A:BB:BA:03:90:17:C4:94:14"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.experiencesatlas.app",
+    "sha256_cert_fingerprints": [
+      "0A:E2:5E:64:BD:74:D0:CC:E3:F2:E4:E9:72:9F:E4:FF:34:B4:0E:73:CC:43:D8:4C:23:D0:FC:B0:24:EE:6C:E9",
+      "0C:31:E8:99:C9:CA:8B:08:47:DB:29:DC:BC:1B:9C:E1:BE:E8:C5:39:96:23:17:0A:BB:BA:03:90:17:C4:94:14"
+    ]
+  }
+}]

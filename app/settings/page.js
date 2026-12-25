@@ -177,7 +177,7 @@ export default function Settings() {
         <Link href="/privacy" className="link-btn">{t("settings.privacy")}</Link>{" · "}
         <Link href="/terms" className="link-btn">{t("settings.terms")}</Link>
       </p>
-      <p className="signature">Experiences 2.6 · <em>S.I.</em></p>
+      <p className="signature">Experiences 2.7 · <em>S.I.</em></p>
     </main>
   );
 }

@@ -3,7 +3,7 @@
 // - file dell'app (_next/static, icone, immagini): dalla copia salvata, sono file che non cambiano
 // - tutto il resto (Supabase, mappe, ricerca, percorsi) passa diretto: dati e accesso non vengono mai salvati qui
 // Quando cambi questo file, aumenta VERSION: le copie vecchie vengono cancellate.
-const VERSION = "exp-2.6-1";
+const VERSION = "exp-2.7-1";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline.html";

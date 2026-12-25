@@ -28,6 +28,7 @@ function Lists() {
 
   const rows = useMemo(() => {
     const countries = new Map();
+    const counted = new Set(st.countries.map((x) => x.id));
     const cities = new Map();
     const places = [];
     for (const p of st.visited) {
@@ -35,7 +36,8 @@ function Lists() {
       const last = lastOf(vs);
       const c = countryIdFor(fc, p);
       const cityKey = p.city ? p.city + "|" + (p.country_code || "") : null;
-      if (c) {
+      // stessi paesi e stessi numeri delle Statistiche (lib/stats.js): un paese visto solo da un aeroporto non conta
+      if (c && counted.has(c.key)) {
         const cur = countries.get(c.key) || { key: c.key, c, places: 0, cities: new Set(), last: "" };
         cur.places++;
         if (cityKey) cur.cities.add(cityKey);

@@ -1,6 +1,6 @@
 "use client";
 // Home: il globo 3D
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import MapView from "@/components/MapView";
@@ -53,6 +53,15 @@ export default function Home() {
       .slice(0, 6);
   }, [q, data.places]);
 
+  // arrivo dal salvataggio di un'esperienza (/?saved=id): globo centrato sul luogo, con la sua scheda aperta
+  const [savedId] = useState(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("saved") : null));
+  const savedPlace = savedId ? data.places.find((p) => p.id === savedId) : null;
+  useEffect(() => {
+    if (!savedId || !data.ready) return;
+    if (data.places.some((p) => p.id === savedId)) setSelected(savedId);
+    window.history.replaceState(null, "", "/");
+  }, [savedId, data.ready, data.places]);
+
   const choose = (p) => {
     setQ("");
     setSelected(p.id);
@@ -71,7 +80,7 @@ export default function Home() {
             tracks={tracks}
             onSelectTrack={(id) => router.push(`/route?id=${id}`)}
             autoRotate={settings.autoRotate}
-            initial={{ center: [12, 38], zoom: typeof window !== "undefined" && window.innerWidth < 500 ? 0.95 : 1.6 }}
+            initial={savedPlace ? { center: [savedPlace.lng, savedPlace.lat], zoom: 3 } : { center: [12, 38], zoom: typeof window !== "undefined" && window.innerWidth < 500 ? 0.95 : 1.6 }}
             padding={{ top: 230, bottom: 110, left: 0, right: 0 }}
             onSelect={setSelected}
             ariaLabel={t("home.kicker")}

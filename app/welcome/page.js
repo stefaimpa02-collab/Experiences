@@ -71,11 +71,19 @@ export default function Welcome() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const go = (m) => { setMode(m); setError(""); setNotice(""); };
   const pwOk = !sync.configured || (f.password.length >= MIN_PW && f.password === f.password2);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const emailBad = f.email.trim() !== "" && (emailTouched || f.email.includes("@")) && !validEmail(f.email.trim());
   const canSignup = f.firstName.trim() && f.lastName.trim() && adult && validEmail(f.email) && terms && pwOk;
 
+  // M-01 (QA 24/12): il pulsante non è più grigio senza motivo: se manca qualcosa si dice cosa
+  const missing = [
+    !f.firstName.trim() && "firstName", !f.lastName.trim() && "lastName", !validEmail(f.email) && "email",
+    sync.configured && f.password.length < MIN_PW && "password", sync.configured && f.password.length >= MIN_PW && f.password !== f.password2 && "password2",
+    !adult && "age", !terms && "terms",
+  ].filter(Boolean);
   const signup = async (e) => {
     e.preventDefault();
-    if (!canSignup) return;
+    if (!canSignup) { setError(t("auth.missing", { list: missing.map((k) => t(`auth.missingItems.${k}`)).join(", ") })); return; }
     setBusy(true);
     setError("");
     const next = { firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim().toLowerCase() };
@@ -176,7 +184,8 @@ export default function Welcome() {
           </div>
           <label className="field">
             <span className="label">{t("auth.email")}</span>
-            <input className="input" type="email" required autoComplete="email" inputMode="email" placeholder="name@email.com" value={f.email} onChange={set("email")} />
+            <input className="input" type="email" required autoComplete="email" inputMode="email" placeholder="name@email.com" value={f.email} onChange={set("email")} onBlur={() => setEmailTouched(true)} aria-invalid={emailBad} aria-describedby={emailBad ? "email-note" : undefined} style={emailBad ? { borderColor: "var(--danger)" } : undefined} />
+            {emailBad && <span id="email-note" className="tiny" style={{ color: "var(--danger)" }}>{t("auth.emailInvalid")}</span>}
           </label>
           {sync.configured && (
             <>
@@ -201,7 +210,7 @@ export default function Welcome() {
             <Link href="/privacy" target="_blank" className="link-btn">{t("auth.readPrivacy")}</Link>
           </p>
           {error && <p role="alert" className="small" style={{ margin: 0, color: "var(--danger)" }}>{error}</p>}
-          <button className="btn btn-primary btn-lg" disabled={!canSignup || busy}>{busy ? t("visit.saving") : t("auth.create")}</button>
+          <button className="btn btn-primary btn-lg" disabled={busy} aria-disabled={!canSignup}>{busy ? t("visit.saving") : t("auth.create")}</button>
           {!sync.configured && <span className="tiny muted" style={{ lineHeight: 1.4, textAlign: "center" }}>{t("auth.localOnly")}</span>}
         </form>
       ) : mode === "login" ? (

@@ -1,6 +1,6 @@
 "use client";
 // Impostazioni: lingua, preferenze e backup dei dati
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
@@ -15,6 +15,7 @@ import { clearOutbox, saveProfile, signOut, useSync } from "@/lib/sync";
 import { resetSettings } from "@/lib/settings";
 import AccountCard from "@/components/AccountCard";
 import { localDay } from "@/lib/dates";
+import { ANDROID_VERSION, APP_VERSION, inAndroidApp } from "@/lib/feedback";
 
 function Switch({ checked, onChange, label }) {
   return <button role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => onChange(!checked)} />;
@@ -22,6 +23,8 @@ function Switch({ checked, onChange, label }) {
 
 export default function Settings() {
   const { t, lang, setLang, fmtDate } = useI18n();
+  const [android, setAndroid] = useState(false); // aperta dall'app di Google Play: mostra anche la sua versione
+  useEffect(() => { setAndroid(inAndroidApp()); }, []);
   const s = useSettings();
   const router = useRouter();
   const sync = useSync();
@@ -177,7 +180,7 @@ export default function Settings() {
         <Link href="/privacy" className="link-btn">{t("settings.privacy")}</Link>{" · "}
         <Link href="/terms" className="link-btn">{t("settings.terms")}</Link>
       </p>
-      <p className="signature">Experiences 2.7 · <em>S.I.</em></p>
+      <p className="signature">Experiences {APP_VERSION} · <em>S.I.</em>{android && <span className="tiny muted" style={{ display: "block", fontFamily: "var(--font-body)", fontStyle: "normal", marginTop: 4 }}>{t("settings.androidApp", { v: ANDROID_VERSION })}</span>}</p>
     </main>
   );
 }

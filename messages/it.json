@@ -154,7 +154,10 @@
     "editTitle": "Modifica visita",
     "saveChanges": "Salva modifiche",
     "updated": "Visita aggiornata",
-    "photosHint": "Qui aggiungi foto nuove; quelle già salvate restano."
+    "photosHint": "Qui aggiungi foto nuove; quelle già salvate restano.",
+    "nameFirst": "Scrivi il nome del luogo",
+    "savedToast": "Esperienza salvata",
+    "savedPlannedToast": "Esperienza in programma salvata"
   },
   "details": {
     "iata": "Codice IATA",
@@ -330,7 +333,8 @@
     "legalUpdated": "Ultimo aggiornamento: {date}",
     "theme": "Tema",
     "themeDark": "Scuro",
-    "themeSky": "Cielo"
+    "themeSky": "Cielo",
+    "androidApp": "App Android {v}"
   },
   "account": {
     "title": "Account",
@@ -361,7 +365,12 @@
     "deleteButton": "Elimina per sempre",
     "deleting": "Eliminazione…",
     "deleted": "L'account e tutti i tuoi dati sono stati eliminati.",
-    "deleteOffline": "Serve una connessione a Internet per eliminare l'account."
+    "deleteOffline": "Serve una connessione a Internet per eliminare l'account.",
+    "pendingOne": "1 modifica da inviare",
+    "waiting": "In attesa di inviare",
+    "notAll": "Non tutto è sincronizzato",
+    "stuckOne": "1 modifica non è stata accettata dal cloud. Resta sul telefono e si riprova da sola; se non sparisce, scrivici da «Suggerimenti e problemi».",
+    "stuck": "{n} modifiche non sono state accettate dal cloud. Restano sul telefono e si riprova da sole; se non spariscono, scrivici da «Suggerimenti e problemi»."
   },
   "catMgmt": {
     "title": "Categorie",
@@ -456,7 +465,18 @@
     "createdBy": "creata da",
     "ageConfirm": "Ho almeno 16 anni",
     "readTerms": "Termini d'uso",
-    "readPrivacy": "Informativa privacy"
+    "readPrivacy": "Informativa privacy",
+    "emailInvalid": "Controlla l'email: deve essere come nome@esempio.it",
+    "missing": "Per creare l'account manca ancora: {list}.",
+    "missingItems": {
+      "firstName": "il nome",
+      "lastName": "il cognome",
+      "email": "un'email valida",
+      "password": "una password di almeno 8 caratteri",
+      "password2": "la stessa password nei due campi",
+      "age": "la conferma dei 16 anni",
+      "terms": "l'accettazione dei Termini"
+    }
   },
   "share": {
     "title": "Condividi traguardo",

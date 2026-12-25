@@ -57,6 +57,7 @@ function AddVisit() {
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const trackRef = useRef(null);
+  const placeRef = useRef(null);
   const [allCats, setAllCats] = useState(false);
   const [moreOpen, setMoreOpen] = useState(!!params.get("trip")); // dettagli facoltativi
   const [routeMenu, setRouteMenu] = useState(false); // scelta: registra, per punti, importa
@@ -146,7 +147,14 @@ function AddVisit() {
   };
 
   const save = async () => {
-    if (!place || !place.name_en?.trim()) { setError(t("visit.pickPlace")); return; }
+    // M-02 (QA 24/12): il messaggio in fondo alla pagina restava nascosto dietro il pulsante.
+    // Ora compare in alto, sotto la ricerca, e il cursore torna nel campo da compilare.
+    if (!place || !place.name_en?.trim()) {
+      setError(t(place ? "visit.nameFirst" : "visit.pickPlace"));
+      toast(t(place ? "visit.nameFirst" : "visit.pickPlace"), "error");
+      requestAnimationFrame(() => { const el = placeRef.current?.querySelector("input"); el?.focus(); placeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }); });
+      return;
+    }
     const day = date || today(); // campo data svuotato: oggi (nel database la data è obbligatoria)
     setSaving(true);
     try {
@@ -178,7 +186,9 @@ function AddVisit() {
 
       const fresh = await syncBadges(await loadCountries());
       if (settings.badgeNotifications) fresh.forEach((k) => toast(t("badges.unlockedToast", { name: badgeLabel(k, t) }), "badge"));
-      router.push(`/place?id=${record.id}`);
+      // suggerimento del test di Google Play: dopo il salvataggio si torna al globo, sul luogo appena salvato
+      toast(planned ? t("visit.savedPlannedToast") : t("visit.savedToast"));
+      router.push(params.get("trip") && trip_id ? `/trip?id=${trip_id}` : `/?saved=${record.id}`); // aggiunta da un viaggio: si torna al viaggio
     } catch (e) {
       console.error(e);
       setError(String(e.message || e));
@@ -211,7 +221,7 @@ function AddVisit() {
         </div>
       )}
 
-      <div className="field">
+      <div className="field" ref={placeRef}>
         <span className="label">{t("visit.place")}</span>
         {place ? (
           <div className="row gap-10" style={{ padding: "10px 12px", borderRadius: 14, background: "var(--surface)", border: "1px solid var(--accent)" }}>
@@ -232,11 +242,12 @@ function AddVisit() {
           </div>
         ) : (
           <>
-            <label className="searchbox">
+            <label className="searchbox" style={error === t("visit.pickPlace") ? { borderColor: "var(--danger)" } : undefined}>
               <Icon name="search" size={18} />
               <span className="sr-only">{t("visit.placeSearch")}</span>
-              <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("visit.placeSearch")} />
+              <input type="search" autoFocus value={q} onChange={(e) => { setQ(e.target.value); if (error) setError(""); }} placeholder={t("visit.placeSearch")} />
             </label>
+            {error === t("visit.pickPlace") && <span role="alert" className="tiny" style={{ color: "var(--danger)" }}>{error}</span>}
             {(own.length > 0 || results.length > 0 || searching) && (
               <div className="results">
                 {own.map((p) => (
@@ -382,7 +393,7 @@ function AddVisit() {
         </>
       )}
 
-      {error && <p role="alert" className="small" style={{ color: "var(--danger)", margin: 0 }}>{error}</p>}
+      {error && error !== t("visit.pickPlace") && <p role="alert" className="small" style={{ color: "var(--danger)", margin: 0 }}>{error}</p>}
 
       <div className="action-bar">
         <div>

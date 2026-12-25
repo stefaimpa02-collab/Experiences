@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { startSync, useSync } from "@/lib/sync";
 import { profileComplete, useSettings } from "@/lib/settings";
 import { peekPendingCopy, takePendingCopy } from "@/lib/copyLinks";
+import { inAndroidApp } from "@/lib/feedback";
 
 // Registrazione obbligatoria: finché il profilo non è completo si resta su /welcome.
 // Dalla 2.5 chi apre il sito nel browser senza account vede prima la presentazione (/about);
@@ -58,7 +59,7 @@ function registerServiceWorker() {
 }
 
 export default function Providers({ children }) {
-  useEffect(() => { startSync(); registerServiceWorker(); }, []);
+  useEffect(() => { startSync(); registerServiceWorker(); inAndroidApp(); }, []); // inAndroidApp: ricorda se il sito è aperto dall'app di Google Play
   return (
     <I18nProvider>
       <ThemeSync />

@@ -154,7 +154,10 @@
     "editTitle": "Edit visit",
     "saveChanges": "Save changes",
     "updated": "Visit updated",
-    "photosHint": "Add new photos here; the ones already saved stay."
+    "photosHint": "Add new photos here; the ones already saved stay.",
+    "nameFirst": "Write the place's name",
+    "savedToast": "Experience saved",
+    "savedPlannedToast": "Planned experience saved"
   },
   "details": {
     "iata": "IATA code",
@@ -330,7 +333,8 @@
     "legalUpdated": "Last updated: {date}",
     "theme": "Theme",
     "themeDark": "Dark",
-    "themeSky": "Sky"
+    "themeSky": "Sky",
+    "androidApp": "Android app {v}"
   },
   "account": {
     "title": "Account",
@@ -361,7 +365,12 @@
     "deleteButton": "Delete forever",
     "deleting": "Deleting…",
     "deleted": "Your account and all your data have been deleted.",
-    "deleteOffline": "You need an internet connection to delete your account."
+    "deleteOffline": "You need an internet connection to delete your account.",
+    "pendingOne": "1 change to send",
+    "waiting": "Waiting to send",
+    "notAll": "Not everything is synced",
+    "stuckOne": "1 change wasn't accepted by the cloud. It stays on your phone and is retried automatically; if it doesn't go away, tell us in “Suggestions and problems”.",
+    "stuck": "{n} changes weren't accepted by the cloud. They stay on your phone and are retried automatically; if they don't go away, tell us in “Suggestions and problems”."
   },
   "catMgmt": {
     "title": "Categories",
@@ -456,7 +465,18 @@
     "createdBy": "created by",
     "ageConfirm": "I am at least 16 years old",
     "readTerms": "Terms of use",
-    "readPrivacy": "Privacy policy"
+    "readPrivacy": "Privacy policy",
+    "emailInvalid": "Check your email: it should look like name@example.com",
+    "missing": "To create your account you still need: {list}.",
+    "missingItems": {
+      "firstName": "your first name",
+      "lastName": "your last name",
+      "email": "a valid email",
+      "password": "a password of at least 8 characters",
+      "password2": "the same password in both fields",
+      "age": "to confirm you are 16 or over",
+      "terms": "to accept the Terms"
+    }
   },
   "share": {
     "title": "Share achievement",

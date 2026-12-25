@@ -118,11 +118,13 @@ export default function AccountCard() {
         </div>
         <div className="list-row" style={{ minHeight: 56 }}>
           <span className="col flex1">
-            <span>{s.syncing ? t("account.syncing") : s.error ? t("account.error") : t("account.synced")}</span>
+            {/* M-04: "Sincronizzato" solo se non resta niente da inviare */}
+            <span>{s.syncing ? t("account.syncing") : s.error ? t("account.error") : s.stuck > 0 ? t("account.notAll") : s.pending > 0 ? t("account.waiting") : t("account.synced")}</span>
             <span className="tiny muted">
               {s.lastSync ? t("account.lastSync", { date: fmtDate(s.lastSync, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }) : ""}
-              {s.pending > 0 ? ` · ${t("account.pending", { n: s.pending })}` : ""}
+              {s.pending > 0 ? `${s.lastSync ? " · " : ""}${s.pending === 1 ? t("account.pendingOne") : t("account.pending", { n: s.pending })}` : ""}
             </span>
+            {s.stuck > 0 && <span className="tiny" style={{ color: "var(--danger)", lineHeight: 1.4 }}>{s.stuck === 1 ? t("account.stuckOne") : t("account.stuck", { n: s.stuck })}</span>}
             {s.error && <span className="tiny" style={{ color: "var(--danger)" }}>{s.error}</span>}
           </span>
           <button className="btn btn-ghost btn-small" disabled={s.syncing} onClick={() => syncNow()}>{t("account.syncNow")}</button>

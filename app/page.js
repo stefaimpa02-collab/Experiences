@@ -54,12 +54,18 @@ export default function Home() {
   }, [q, data.places]);
 
   // arrivo dal salvataggio di un'esperienza (/?saved=id): globo centrato sul luogo, con la sua scheda aperta
-  const [savedId] = useState(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("saved") : null));
+  // l'indirizzo si legge dopo il montaggio: con la navigazione dell'app, durante il primo disegno è ancora quello vecchio
+  const [savedId, setSavedId] = useState(null);
+  useEffect(() => { setSavedId(new URLSearchParams(window.location.search).get("saved")); }, []);
   const savedPlace = savedId ? data.places.find((p) => p.id === savedId) : null;
   useEffect(() => {
     if (!savedId || !data.ready) return;
-    if (data.places.some((p) => p.id === savedId)) setSelected(savedId);
+    const p = data.places.find((x) => x.id === savedId);
     window.history.replaceState(null, "", "/");
+    setSavedId(null);
+    if (!p) return;
+    setSelected(p.id);
+    setTimeout(() => mapRef.current?.flyTo({ center: [p.lng, p.lat], zoom: 4 }), 400);
   }, [savedId, data.ready, data.places]);
 
   const choose = (p) => {
